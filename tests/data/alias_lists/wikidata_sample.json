@@ -1,0 +1,29 @@
+{
+  "head": {"vars": ["item", "label"]},
+  "results": {"bindings": [
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "en", "type": "literal", "value": "Jerusalem"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "he", "type": "literal", "value": "ירושלים"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "ar", "type": "literal", "value": "القدس"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "fa", "type": "literal", "value": "اورشلیم"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "en", "type": "literal", "value": "Al-Quds"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "en", "type": "literal", "value": "Jerusalem"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1218"},
+     "label": {"xml:lang": "de", "type": "literal", "value": "Jerusalem (Stadt)"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q23792"},
+     "label": {"xml:lang": "en", "type": "literal", "value": "Hezbollah"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q23792"},
+     "label": {"xml:lang": "ar", "type": "literal", "value": "حزب الله"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q23792"},
+     "label": {"xml:lang": "he", "type": "literal", "value": "חיזבאללה"}},
+    {"item": {"type": "bnode", "value": "t123"},
+     "label": {"xml:lang": "en", "type": "literal", "value": "not an item"}},
+    {"item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q99"},
+     "label": {"xml:lang": "en", "type": "literal", "value": "7"}}
+  ]}
+}

@@ -1,0 +1,809 @@
+# intel-kb settings. Copy to config/settings.toml and edit.
+# Every value below is the DEFAULT. Alternatives are listed in comments.
+# See docs/OPTIONS.md for what each choice means.
+
+[workspace]
+root = "../data"               # per-KB working clones + indexes live here: <root>/<kb>/repo, <root>/<kb>/index
+inbox = "../inbox"             # optional drop folder: files here are ingested into the KB named after the subfolder
+
+# One [[kb]] block per knowledge base. All KBs share one service, one model, one MCP endpoint.
+[[kb]]
+name = "main"
+git_remote = "https://git.internal/intel/kb-main.git"   # empty = local-only repo (no push)
+# Link pattern for citations shown to people. {path} = file path in the repo, {anchor} = segment anchor.
+web_file_url = "https://git.internal/intel/kb-main/-/blob/main/{path}#{anchor}"
+
+[git]
+provider = "gitlab"            # gitlab | gitea | github | bitbucket_server | azure_devops | none
+api_url = "https://git.internal/api/v4"
+token_env = "INTELKB_GIT_TOKEN"
+project = "intel/kb-main"      # provider-specific project/repo id; per-KB override: [kb.git] project = ...
+main_branch = "main"
+raw_layers = "direct"          # direct | mr   (sources, cards, candidates: push to main, or via a merge request)
+author_name = "intelkb-bot"
+author_email = "intelkb-bot@internal"
+poll_minutes = 5               # how often merged changes are pulled and re-indexed
+
+[llm]                          # GLM or any OpenAI-compatible endpoint
+provider = "openai_compatible" # openai_compatible | fake (tests only)
+fake_multilingual = false        # tests only: FakeLLM also extracts Hebrew/Arabic/Persian fact sentences (stress corpus)
+base_url = "http://glm.internal/v1"
+model = "glm-5.3-flash"
+api_key_env = "INTELKB_LLM_KEY"
+timeout_s = 120
+max_input_chars = 60000        # longer documents are carded section by section
+prompt_version = "1"
+thinking_control = "chat_template_kwargs"  # chat_template_kwargs | no_think_tag | none
+                               # structured jobs (cards, facts, review, ...) run with thinking OFF:
+                               # chat_template_kwargs sends {"enable_thinking": false} (vLLM/SGLang + Qwen3 and similar);
+                               # no_think_tag appends "/no_think" to the prompt; none sends nothing.
+                               # <think>...</think> in replies is always stripped; JSON in reasoning_content is used if content is empty.
+structured_output = "json_schema"  # json_schema | json_object | none
+                               # json_schema: send each job's JSON schema as response_format (constrained decoding);
+                               # json_object: plain JSON mode; none: prompt only. Unsupported modes are detected
+                               # (HTTP 400) and dropped automatically, remembered per endpoint.
+                               # Every reply is checked against the job's schema: one repair attempt, then quarantine
+                               # (<workspace root>/_quarantine/llm-<date>.jsonl, counted in the digest).
+tier = ""                      # "" (off: this one endpoint does every job, as before) | tiny | small | medium | glm-flash
+                               # a bundle of sizes for one size of model (docs/MODELS.md): tiny ~1-4B, small ~7-14B,
+                               # medium ~30B (one tier below GLM 5.3 Flash), glm-flash = GLM 5.3 Flash or better.
+                               # Below settings.toml like [kb_profile]: anything you set yourself still wins.
+max_calls_per_second = 15      # rate limit of this endpoint, shared by every worker thread (token bucket); 0 = none.
+                               # GLM: 15 calls per second. A key with a higher limit: a second endpoint below.
+max_concurrent = 0             # requests in flight at once on this endpoint; 0 = no limit (e.g. 8)
+rate_limit_retries = 5         # HTTP 429 (too many requests): wait (Retry-After, else 1, 2, 4 ... s) and retry this often
+max_retry_after_s = 60         # never wait longer than this for one 429
+context_tokens = 32768         # this endpoint's context window; with routing on, prompts that do not fit skip it
+max_output = 4096              # longest reply asked for (max_tokens) when routing is on
+vision = false                 # true | false: the model reads images (informational; doctor / intelkb models)
+endpoints = []                 # more endpoints, as [[llm.endpoints]] blocks in settings.toml (routing is on as soon
+                               # as one exists); the plain [llm] endpoint above is "main". Example:
+# [[llm.endpoints]]
+# name = "big"                       # used in [llm.jobs] as "api:big"
+# base_url = "http://glm.internal/v1"
+# model = "glm-5.3-flash"
+# api_key_env = "INTELKB_BIG_KEY"     # name of an environment variable, never the key itself
+# json_schema = true                  # constrained decoding supported (false: plain JSON mode)
+# thinking = true                     # has a thinking mode that structured jobs switch off
+# context_tokens = 131072
+# max_output = 8192
+# vision = false
+# timeout_s = 180
+# max_calls_per_second = 15           # this endpoint's own rate limit (0 = none); same URL + other key = own bucket
+# max_concurrent = 0
+#
+# A second key for smaller models with a higher rate limit (cheap jobs go here, see [llm.jobs]):
+# [[llm.endpoints]]
+# name = "small"
+# base_url = "http://glm.internal/v1"
+# model = "glm-small"                 # the smaller model on that key
+# api_key_env = "INTELKB_SMALL_KEY"   # setx INTELKB_SMALL_KEY "..." (or Credential Manager); never the key here
+# max_calls_per_second = 50           # its limit (ask the API owner)
+# max_concurrent = 0
+# context_tokens = 32768
+# max_output = 4096
+
+[llm.temperature]              # per job; jobs not listed use "default"
+default = 0.1
+facts = 0.1                    # extraction: low
+fact_verify = 0.0
+card = 0.2
+wiki = 0.2
+working = 0.3
+
+[llm.jobs]                     # which model or agent does each AI job; a list is tried left to right (docs/MODELS.md)
+                               # items: "api:<endpoint>" | "agents" (agent work queue, [agent_jobs]) | "off"
+                               # jobs: card facts fact_verify fact_decision same_entity name_decision review review_page
+                               #       review_second review_sample meaning wiki concept working query_rewrite
+                               #       query_translate judge eval_answer discover card_question_check grade_source ach_rate
+                               # not set = every job on "api:main" (a [llm] tier fills in its own chains)
+# default = ["api:main"]
+# review = ["api:main"]
+# review_second = ["api:other"]     # [review] second_reviewer: a model of another family
+# judge = ["agents", "api:main"]    # e.g. a Claude-led agent with GLM 5.3 Flash grades eval answers
+# With the "small" endpoint above: cheap jobs on the small key first, main as fallback
+# query_translate = ["api:small", "api:main"]       # search query translation (A5)
+# card_question_check = ["api:small", "api:main"]   # [cards] verify_questions = "llm" (D5)
+# grade_source = ["api:small", "api:main"]          # source grading proposals (tradecraft)
+# fact_decision = ["api:small", "api:main"]         # the fixed fact decision (D4)
+# review_sample = ["api:small", "api:main"]         # review samples 2..k (E2); the first sample stays on "review"
+# name_decision = ["api:small", "api:main"]         # AI decisions on name pairs ([names] ai_merge)
+
+[agent_jobs]                   # agent work queue: AI jobs done by T3 agents instead of the API (docs/AGENT_JOBS.md)
+enabled = false                # true | false: routes "agents" in [llm.jobs] are used, and the MCP server offers
+                               # next_job / submit_job / job_status. false: "agents" routes are skipped.
+lease_minutes = 30             # an agent holds a job this long, then it goes back to the queue
+max_attempts = 3               # bad results or expired leases before a job fails (the chain's next route is used)
+max_wait_hours = 48            # a job nobody did by then fails; the chain's next route is used
+keep_done_days = 14            # intelkb jobs --cleanup deletes done/failed jobs older than this
+
+[embeddings]
+mode = "local"                 # api | local | none
+local_model = "bge-m3"         # bge-m3 (ONNX, best Hebrew/Arabic/Persian retrieval on CPU; files in local_path)
+                               # | any fastembed model name, e.g. "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+                               #   or "Qwen/Qwen3-Embedding-0.6B" (files in local_cache)
+local_path = ""                # ONNX model folder; "" = the bundle's bge-m3 folder ([models] dir/bge-m3:
+                               # onnx/model_int8.onnx + tokenizer.json). Another ONNX export: its folder here
+local_cache = "../offline/models"         # fastembed models
+max_tokens = 0                 # embedding window in model tokens; 0 = the model's default (bge-m3 512, MiniLM 128)
+pooling = ""                   # ONNX models: "" = model default | cls | mean
+query_prefix = ""              # text put before every search query; Qwen3-Embedding: "Instruct: Given a question, retrieve passages that answer it\nQuery: "
+api_base_url = "http://embeddings.internal/v1"
+api_model = "bge-m3"
+api_key_env = "INTELKB_EMBED_KEY"
+batch_size = 32
+
+[parsers]
+pdf = "docling"                # docling | pypdf   docling: headings, reading order and tables (CPU, no OCR);
+                               # used when installed and its models are in docling_artifacts, else pypdf
+                               # (the plain text layer; doctor warns). Scanned pages go to [ocr] either way.
+docling_artifacts = ""         # "" = the bundle's docling folder ([models] dir/docling); or another folder
+excel = "walker"               # walker | markitdown   walker: table regions, merged cells, multi-row headers,
+                               # one line of text per row; markitdown: one table per sheet as is
+rtl_fix = "auto"               # auto | force | off   Hebrew/Arabic/Persian lines from PDFs and OCR: PDFs store
+                               # them in logical or visual order; auto puts visual-order lines back in reading
+                               # order (decided per line), force reorders every such line, off keeps the stored order
+
+[meaning]                      # claim checker: does the quote (or cited facts) really say the fact (or sentence)?
+engine = "hhem"                # hhem | llm | off   hhem: HHEM-2.1-Open on CPU (falls back to llm if its model
+                               # is missing); llm: [review] meaning check with the LLM on a sample; off
+model_path = ""                # "" = the bundle's hhem folder ([models] dir/hhem): model/ (HHEM weights + code)
+                               # and flan-t5-base/ (its tokenizer)
+hhem_impl = "native"           # native | remote_code   native: rebuild HHEM from transformers' T5 classes + its
+                               # weights (no model-folder code runs; transformers 4.x and 5.x); remote_code: HHEM's own code
+threshold = 0.5                # 0-1: below -> flagged (facts: no AI approval; pages: sentence removed or to a person).
+                               # Calibrate on 300-500 of your own labelled pairs: intelkb calibrate-meaning <file.csv>
+
+[ocr]
+mode = "http"                  # http | none
+url = "http://ocr.internal/ocr"
+file_field = "file"
+text_path = "text"             # where the text sits in the JSON response
+pages_path = "pages"           # list of pages (optional)
+page_text_key = "text"
+api_key_env = "INTELKB_OCR_KEY"
+min_chars_per_page = 40        # PDF pages with less extractable text go to OCR
+
+[vision]
+mode = "api"                   # api | ocr_only | off   (images inside Word/PowerPoint/PDF)
+base_url = "http://vision.internal/v1"   # OpenAI-compatible chat endpoint that accepts images
+model = "glm-vision"
+api_key_env = "INTELKB_VISION_KEY"
+min_image_px = 160             # skip icons/logos smaller than this (width or height)
+max_images_per_doc = 40
+
+[confluence]
+mode = "both"                  # api_ingest | rag_mcp | both | off
+base_url = "https://confluence.internal"
+api_flavor = "server"          # server | cloud
+token_env = "INTELKB_CONFLUENCE_TOKEN"
+rag_mcp_url = "http://confluence-rag.internal/mcp"
+rag_tool = "search"
+rag_query_arg = "query"
+rag_limit_arg = "limit"
+rag_result_fields = { text = "text", title = "title", url = "url", page_id = "page_id" }
+rag_transport = "streamable-http"   # streamable-http | sse
+rag_token_env = "INTELKB_RAG_TOKEN" # env var holding the RAG service's login token (unset: no auth header)
+rag_auth_header = "Authorization"   # header that carries the token
+rag_auth_scheme = "Bearer"          # "Bearer" -> "Authorization: Bearer <token>"; "" -> the raw token
+rag_headers = {}                    # extra static headers, e.g. { "X-Client" = "intelkb" }
+retries = 4                         # API ingest: tries again after 429, 500, 502, 503, 504, timeouts, dropped connections; 0 = off
+retry_backoff_s = 2.0               # first wait; doubles each try (2, 4, 8, 16 s), with jitter; a Retry-After header wins
+retry_max_s = 60.0                  # longest single wait
+timeout_s = 120                     # per request (attachment downloads: at least 300)
+
+[ingest]
+chunk_chars = 1800
+chunk_overlap = 200            # characters repeated from the passage before (whole sentences)
+chunk_split = "sentence"       # sentence (J4: paragraph/sentence boundaries, never across a page) | chars (old fixed cut)
+chunk_min_tail = 300           # a last passage shorter than this joins the one before (same page); 0 = never
+section_card_threshold_chars = 40000
+parse_isolation = true         # true | false: parse each file in its own process (time limit, memory cap); false = in-process
+parse_timeout_s = 300          # a file whose parsing takes longer is stopped and quarantined
+parse_reuse_worker = true      # true | false: reuse a small pool of parser processes (limits still per file; a worker that breaks one is replaced). false = a new process per file (slower)
+parse_max_mb = 2048            # ... or uses more memory than this (MB, parser process tree)
+parse_max_attempts = 3         # nights a failing file is retried; then skipped until the file changes
+# Long documents (docs/OPERATIONS.md#long-documents): a text with no blank lines (a 10 MB log or dump)
+max_segment_chars = 6000       # a segment with a paragraph longer than this is cut at sentence ends (Hebrew, Arabic,
+                               # Persian, English; fixed windows with a small overlap when there are none) into
+                               # parts of at most this size, each with its own citation anchor. Segments made of
+                               # ordinary paragraphs (Word sections) stay whole. 0 = from the model: a quarter of
+                               # [llm] context_tokens x 3.5 characters (2000-24000). 3000-12000 is sensible.
+max_fact_calls_per_doc_per_night = 200   # fact-extraction parts of ONE document per night (each part one call,
+                               # plus the verify pass); a longer document continues where it stopped on the next
+                               # nights, nothing skipped; the digest shows "long document in progress: N of M parts".
+                               # 0 = no cap (only [limits] llm_calls_per_night). 50-500 is sensible.
+
+[cards]
+fields = ["title", "doc_type", "summary", "key_points", "keywords", "entities",
+          "questions_answered", "date", "language", "aliases"]
+review = "flagged_plus_sample" # all | flagged_plus_sample | flagged | none
+sample_rate = 0.05
+# Better cards (research D5; docs/OPTIONS.md#cards). Every card question must be answered by its document:
+verify_questions = "quote"     # quote | llm | none
+                               # quote: the model gives each question the exact answering words; questions whose words are
+                               #        not in the document are dropped, the rest are tied to their section (no extra call)
+                               # llm: as quote, plus one extra call per card checks each passage really answers its question
+                               # none: keep every generated question unchecked (the old behaviour)
+max_questions = 10             # keep at most this many verified questions (the model is asked for 5-10)
+outline_max = 40               # section headings kept in the card's outline
+link_entities = true           # true | false: card entities get the id of the KB entity they name (exact/near-exact match)
+sample_over_chars = 200000     # a longer document's card is written from a bounded sample (start, evenly spaced
+                               # middles, end; about [ingest] section_card_threshold_chars) plus its outline, in one
+                               # call, never from the whole text. 0 = never sample (section summaries of everything)
+
+[facts]
+extract = true
+verification = "human"         # human | human_or_two_sources
+min_sources_for_auto = 2
+fuzzy_merge_threshold = 92     # 0-100 name similarity: same entity ([names] engine = "fuzzy" only)
+fuzzy_review_threshold = 80    # between review and merge: ask the LLM, then a person ([names] engine = "fuzzy" only)
+# A single-valued property gets a different value (e.g. a new owner):
+change_handling = "supersede_if_newer"  # supersede_if_newer | dispute (every difference goes to a person as a dispute)
+supersede_min_days = 1         # the newer source must be at least this many days newer, else: dispute
+supersede_trust = ["document", "confluence_version", "file_mtime"]  # which dates count; also "ingested"
+# Extraction recipe for small models (docs/OPTIONS.md#facts-extraction)
+chunk_tokens = 1500            # text per extraction call (approx. 3.5 characters per token); 1000-2000 works best
+verify_pass = true             # true | false: one cheap extra call per chunk checks each fact against its quote;
+                               # not_supported -> dropped, partial -> a person reviews it
+quote_snap_min = 95            # 0-100: a near-exact quote (typos, spacing) is snapped to the real text when at least this similar
+example = "ontology/extraction_example.md"   # worked example in the KB repo, written for your ontology;
+                               # missing file -> a built-in generic example
+# Fixed decision per new fact (research D4): when the entity already has facts with the same property,
+# one short call picks exactly one of add | update (supersede) | duplicate (extra source) | conflict (dispute).
+decision = "llm"               # llm | rules
+                               # llm: the choice labels the merge request; a choice that differs from the date rules
+                               #      above always goes to a person. rules: no call; only change_handling decides.
+
+[wiki]
+enabled = true
+review = "human"               # human | flagged_plus_sample
+max_facts_per_page = 120
+citation_level = "claim"       # claim | sentence | paragraph   (approved wiki, concept and finding pages)
+                               # claim: sentences that state something checkable carry fact ids; linking and
+                               #        summary sentences may stay without. sentence: every sentence (strict).
+                               # paragraph: each section needs >= 1 id. See docs/OPTIONS.md, citations.py
+claim_detection = "heuristic"  # heuristic | llm   (llm: the page writer marks each sentence claim true/false)
+render = "footnotes"           # footnotes | inline   (footnotes: [^1] numbered, quote + source in the footnote)
+
+[graph]
+engine = "facts"               # facts | cognee | neo4j  (cognee/neo4j: export adapters, see docs/OPTIONS.md)
+
+[search]
+sources = ["kb", "confluence_rag"]
+fusion = "rrf"                 # rrf | none
+rrf_k = 60
+multi_query = 3                # LLM rewrites per query (0 = off)
+top_k = 10
+graph_expand = true
+external_label = "unverified"
+original_query_weight = 2.0    # RRF weight of the user's own query vs LLM rewrites (1.0 = equal)
+lex_weight = 0.6               # RRF weight of the morphology column text_lex (Hebrew prefixes etc.); 0 = off
+hebrew_lemmatizer = "none"     # none (prefix-stripping only) | dictabert-lex (planned: Dicta lemmatiser, not built yet)
+proofs = true                  # attach `proof` to search hits and read passages: passage and snapshot hashes, original
+                               # file sha256, provenance file; text re-read from the snapshot (false = no proof fields)
+# Re-ranker / "deep search" (A3, docs/OPTIONS.md#search-extras): a cross-encoder re-orders the top results.
+rerank = "off"                 # off | deep (only searches with deep=true; agents choose per search) | always
+rerank_top = 30                # fused candidates re-scored; 20-50 is the useful range (more = slower)
+rerank_model = "bge-reranker-v2-m3"   # bundled ONNX model (offline/models/reranker) | fake (tests only)
+rerank_path = ""               # "" = the bundle's reranker folder; or another ONNX export's folder
+rerank_max_tokens = 512        # model window; longer passages are scored by their best window (whole passage read)
+rerank_min_score = 0.2         # best re-ranked score below this -> the search reports low_relevance; 0 = never
+# Document context (A4): the card's first sentences and main names before every passage, for embedding
+# and keyword search (the shown text is unchanged; no extra model call).
+doc_context = "card"           # card | off   (a change re-indexes the documents)
+doc_context_chars = 300        # length of the context sentence(s); 150-500
+# Query translation (A5): the query also goes to keyword and name search in these languages.
+translate_query = true         # true | false   (one short LLM call per new query; cached)
+translate_to = ["he", "ar", "fa", "en"]   # target languages; the query's own language is skipped
+translate_weight = 0.8         # RRF weight of each translated query's keyword lists; 0 = off
+# Learned-sparse lane (J1): BGE-M3 token weights as a third ranking (needs bge-m3\sparse_linear.pt in
+# the bundle; switching it on or off rebuilds the index).
+sparse_lane = false            # false | true
+sparse_head = ""               # "" = <bge-m3 folder>\sparse_linear.pt (or .npz); or a path
+sparse_weight = 1.0            # RRF weight of the sparse lane
+# Synonyms (J6): SCHEMA.md glossary terms and aliases (+ an optional file) expand keyword search.
+synonyms = true                # true | false
+synonyms_file = ""             # "" = glossary only; or a file in the KB repo, e.g. "synonyms.txt" (missing = error)
+synonyms_meaning_words = 4     # a glossary meaning this short (e.g. an acronym's expansion) counts as a synonym; 0 = never
+synonyms_max = 4               # extra keyword queries per search from synonyms
+synonym_weight = 0.8           # RRF weight of each synonym query; 0 = off
+
+[writes]
+mode = "curator"               # curator | branch_per_agent | append_only
+
+[curator]
+auto_merge = ["add_source", "new_draft", "typo"]
+
+[schedule]
+window = "01:00-06:00"         # nightly ingestion window (local time)
+priority = "below_normal"      # below_normal | normal
+wake_pc = true
+fail_on_document_errors = false  # false: exit code 1 only when a run step fails (git, index, checks); true: also when one document failed
+
+[limits]
+cpu_threads = 2
+max_ram_gb = 3                 # nightly job pauses new work above this
+llm_calls_per_night = 2000     # per KB
+
+[access]                       # permission labels (docs/GOVERNANCE.md#labels); stored always, filtering off
+enforce = false                # false (default): labels are kept and shown, nothing is filtered |
+                               # true: every MCP result is filtered by the caller's clearance and compartments
+default = "open"               # open: an item without a label is visible to everyone | closed: unlabelled = highest level
+levels = ["unclassified", "restricted", "confidential", "secret"]   # lowest first; use your organisation's names
+default_classification = ""    # label for newly ingested sources; "" = none (lowest level)
+label_rules = []               # first match wins; example:
+# [[access.label_rules]]
+# path_glob = "*/hr/*"                    # matched against the source's origin path
+# classification = "confidential"
+# compartments = ["hr"]                   # need-to-know tags
+# owner = "HR lead"
+anonymous_clearance = ""       # callers without a token (when enforce = true); "" = lowest level
+anonymous_compartments = []
+shared_token_clearance = ""    # callers with the shared INTELKB_MCP_TOKEN; "" = lowest level
+shared_token_compartments = []
+
+[server]
+host = "0.0.0.0"
+port = 8765
+transport = "streamable-http"  # streamable-http | sse | stdio
+token_env = "INTELKB_MCP_TOKEN" # agents must send "Authorization: Bearer <token>" when this env var is set
+require_token = "auto"         # auto (required when the env var is set or any agent token was ever issued, checked
+                               # per request; stays closed when all tokens expired or were revoked) | true (refuse to
+                               # start without it) | off (never; also accepts false)
+allowed_hosts = []             # optional client IPs or prefixes allowed to connect, e.g. ["10.20.", "127.0.0.1"]; [] = any
+allowed_origins = []           # browser Origin headers allowed; [] = refuse any request carrying an Origin
+                               # (agents send none; stops web pages and DNS rebinding); ["*"] = any
+allowed_host_headers = []      # Host header values allowed, e.g. ["kb-pc:8765"]; [] = any
+max_result_chars = 30000       # cap per MCP tool result (Claude Code saves results over 50,000 chars to a file);
+                               # bigger results end with truncated / next_cursor / hint
+response_format = "detailed"   # default when an agent leaves response_format out: detailed (full results) | concise
+                               # (ids, titles, status, 300-character snippets; agents can always ask for either)
+tool_names = "classic"         # classic (list_kbs, topic_tree, list_pages, get_topic, read_source, cite) | new (browse,
+                               # read_page, read_passage, cite_quote instead) | both (all; more overlap). Switch after
+                               # agent-eval shows the new names work at least as well (docs/AGENT_EVAL.md)
+pointer_tokens_env = ""        # optional: name of an env var holding comma-separated tokens that get the pointer-only
+                               # level (ids, citation keys, locators, hashes, scores; no document text, no writes);
+                               # "" = off. e.g. "INTELKB_POINTER_TOKENS"
+default_scope = "full"         # access level of requests without a pointer token: full | pointers (everyone without
+                               # the main token gets pointers only; the main token still gets full)
+
+[eval]                         # pilot measurement: intelkb eval / review-audit / stats (docs/PILOT_MEASUREMENT.md)
+k = 10                         # top k results scored per question
+configs = ["verified", "wiki", "wiki+facts", "working", "document", "cards", "fused",
+           "fused-no-rewrite", "fused-no-vectors", "fused+rag", "fused+rerank", "fused-no-translate",
+           "fused-no-synonyms", "fused-no-sparse"]   # fused+rag runs only if Confluence RAG is on; fused+rerank
+                                                     # only if the re-ranker model loads; fused-no-sparse only with sparse_lane
+answers = false                # true: also write and grade an answer per configuration (LLM calls: questions x configs x 2)
+results_dir = "../eval/results"   # each run: <results_dir>/<date>-<label>/results.json + report.md
+target_hit_at_10 = 0.8         # pilot target for the default search
+leave_shadow_metric = "ac1"    # ac1 | pi: chance-corrected agreement used to leave shadow mode (E3; kappa misleads
+                               # when most items are approvals)
+leave_shadow_min_agreement = 0.8   # a kind leaves shadow only with at least this agreement in each period ...
+leave_shadow_periods = 2       # ... in each of the last N periods ...
+leave_shadow_period_days = 14  # ... of this many days, each with at least ai_min_audits decisions ...
+leave_shadow_min_rejected = 300    # ... and at least this many items people rejected, of which the AI approved
+                               # at most ai_keep_max_false_approve (95% upper bound, not the raw share)
+ai_keep_min_agreement = 0.95   # review-audit: keep "ai" for a kind only if AI and people agree this often ...
+ai_keep_max_false_approve = 0.02   # ... and the AI approved what a person rejected at most this often ...
+ai_min_audits = 50             # ... over at least this many audited items of that kind
+# Question plan for the pilot set (H1): questions per type, about 60 in all. The report shows have vs planned.
+# Alternatives: a smaller start, e.g. {single_fact = 5, multi_hop = 5, unanswerable = 5}; types are
+# single_fact | multi_hop | synthesis | numbers | change | contradiction | unanswerable.
+plan = {single_fact = 10, multi_hop = 10, synthesis = 8, numbers = 8, change = 8, contradiction = 6, unanswerable = 10}
+
+[check]                        # safety gate for code changes: scripts/check_change.ps1 / .py (docs/CI_INSIDE.md).
+                               # Read by scripts/check_change.py only. Loosening any of these needs Nate's OK;
+                               # the summary flags every value that differs from this file.
+max_drop_points = 2            # eval gate: FAIL when hit@10 or MRR (in points, 0-100) of a gated config drops more
+                               # than this against the baseline. Alternatives: 0 = any drop fails; 5 = looser
+                               # (with about 60 questions one question is about 1.7 points of hit@10)
+eval_baseline = "../eval/baseline.json"   # frozen `intelkb eval` result (saved with check_change -SaveBaseline);
+                               # missing = the eval gate is listed as SKIP. Relative to the settings file's folder
+eval_questions = "../eval/questions.yaml" # the real pilot question set the baseline was made with
+eval_configs = ["fused", "document"]   # configurations the gate compares; e.g. add "wiki+facts", or use
+                               # "fused-no-rewrite" for a steadier result without LLM query rewrites
+eval_kb = ""                   # KB to evaluate; "" = the first [[kb]]
+min_shared_questions = 0.8     # share of the baseline's scored questions that must still be scored; fewer =
+                               # FAIL (the question set changed: save a new baseline on purpose)
+stress_n = 20                  # documents in the quick stress run of the gate (10-40; more = slower, deeper)
+stress_known_failures = []   # stress checks that fail because of an open,
+                               # known bug (SESSION_HANDOVER: two people with the same name in one document);
+                               # each is named in the summary. Remove an entry once fixed; never add one to pass a change
+
+[agent_eval]                   # how research agents use the KB: intelkb agent-eval (docs/AGENT_EVAL.md, research G5)
+results_dir = "../eval/agent-results"   # each run: <results_dir>/<date>-<label>/results.json + report.md
+refusal_phrases = []           # extra phrases that mean "the KB has no answer" (English and Hebrew ones are built in)
+judge = "none"                 # none (code graders only) | llm (a model grades each answer against reference_answer)
+                               # | external (writes judge_tasks.jsonl for an outside judge, e.g. a Claude-led agent
+                               #   with GLM 5.3 Flash; reads judge_grades.jsonl back from next to the runs file)
+judge_model = ""               # judge = llm: model name; "" = [llm] model. Any tier works; a model from another
+                               # family than the agents' is less lenient with them
+judge_base_url = ""            # "" = [llm] base_url
+judge_api_key_env = ""         # name of the env var with the judge's key; "" = [llm] api_key_env
+judge_grades = ""              # judge = external: grades file name next to the runs file; "" = judge_grades.jsonl
+
+[synthesis]                    # richer pages written from approved facts only (see docs/SYNTHESIS.md)
+use_statuses = ["verified", "single_source", "ai_verified"]   # fact statuses pages may build on; e.g. ["verified"] = person-approved only
+show_disputed = true           # disputed facts may appear in "Disputed points" / "Where they differ"; false = leave them out
+concepts = true                # concept pages (wiki/concepts/): ideas shared across sources; false = off
+concept_min_sources = 2        # independent sources (exact copies count once) a concept must rest on; 3+ = stricter
+concept_max_facts = 60         # facts per concept candidate sent to the LLM
+max_concepts = 40              # concept candidates considered per run (largest first)
+max_new_concepts_per_run = 10  # LLM calls for concept pages per night
+comparisons = true             # comparison pages (wiki/comparisons/): entities of one type side by side; false = off
+comparison_min_entities = 2
+comparison_max_properties = 8
+findings = true                # propose_finding tool (answers saved as findings/ pages); false = tool refuses
+wikilinks = true               # add Obsidian [[links]] to generated pages and entity files; false = plain markdown only
+
+[tradecraft]                   # intelligence tradecraft (docs/TRADECRAFT.md). The rules themselves live in the KB
+                               # repo, tradecraft/*.yaml (grading criteria, time words, likelihood terms, owners);
+                               # missing files use kb-template/tradecraft/. Standard practice is on by default.
+enabled = true                 # true | false: master switch for everything below
+grading = true                 # true | false: source grades (reliability A-F) and fact credibility 1-6, shown in
+                               #   explain_fact, merge requests and the digest; scheme in tradecraft/grading.yaml
+ai_grading = true              # true | false: the nightly run lets the AI PROPOSE grades for ungraded sources
+                               #   (a merge request; merging = a person confirms). Also grading.yaml ai.propose
+corroboration = true           # true | false: "verified" needs 2 independent originators (corroboration.yaml),
+                               #   not 2 documents; false = any 2 distinct sources (the old rule)
+downgrade_on_circular = true   # true: sources that share an origin count once (status may drop to single_source)
+                               # false: circular reporting is only flagged (digest, merge request, explain_fact)
+time_qualifiers = true         # true | false: mark time words in quotes ("since", "planned", "about"; time.yaml);
+                               #   soft dates never supersede an older value automatically (a person decides)
+prompt_rules = true            # true | false: writing prompts get the likelihood terms and time rules
+vocabulary = ""                # "" = probability.yaml active | phia (UK yardstick) | icd203 (US) | your own scale
+lint_findings = true           # true | false: check findings and pages for vague hedges and mixed
+                               #   likelihood / confidence (warnings; probability.yaml findings.require_confidence
+                               #   = true makes a missing confidence level refuse the finding)
+lapse_review_by = true         # true | false: facts past their review-by date lapse to needs_recheck until their
+                               #   owner merges the re-check request (dates and owners: time.yaml, review.yaml;
+                               #   nothing lapses until you set review_after_days); false = only listed in the digest
+ach_ai = false                 # true | false: `intelkb ach --ai` lets the AI draft empty ACH cells (marked *)
+ach_mcp_tool = false           # true | false: offer the ach tool to research agents over MCP
+
+[review]                       # who approves each kind of change; see docs/AI_REVIEW.md
+preset = "shadow"              # shadow (start here: the AI reviews, a person decides everything; review-audit
+                               #   measures agreement on every item) | balanced (AI decides most; disputes,
+                               #   retirements, ontology and a 10% audit sample to a person) | strict (a person
+                               #   approves everything, no AI advice) | ai_first (AI decides all but ontology)
+                               # After 2-3 weeks: `intelkb review-audit --md`, then switch kinds that pass to
+                               # "ai" in [review.kinds] (or set preset = "balanced").
+ai_min_confidence = 0.8        # AI decisions below this go to a person
+audit_rate = 0.1               # share of AI-approved items still sent to a person (fixed sample, 0 = none)
+max_ai_reviews_per_night = 500 # per KB per day; when used up, items go to a person
+on_ai_reject = "drop"          # drop (stays an unverified candidate, listed in the digest) | human
+meaning_check_rate = 0.2       # share of cited sentences on pages and findings the AI checks against their facts
+                               # (overstatement, added numbers or qualifiers); 0 = off, 1 = every sentence
+self_consistency_k = 3         # AI review samples per item (E2): agreement across samples predicts correctness
+                               # better than the model's stated confidence; 1 = one sample (cheaper, k-times fewer calls)
+sample_temperature = 0.7       # temperature of samples 2..k (the first uses [llm.temperature])
+min_score = "auto"             # "auto" | a number 0-1: score an AI decision needs (score = weakest of sample
+                               # agreement, confidence and the claim checker). auto: per kind from shadow data
+                               # (intelkb review-calibrate, also nightly); until enough data: ai_min_confidence
+calibrate_min_items = 100      # AI approvals a person also decided, per kind, before a threshold is set
+audit_borderline_margin = 0.1  # AI approvals with a score less than this above the threshold go to a person (0 = off)
+audit_new_sources = true       # true | false: the first fact from a source goes to a person
+audit_min_per_week = 10        # at least this many audits per kind each week (0 = only audit_rate)
+auto_fallback = true           # true | false: a kind on "ai" whose audits fail (below leave_shadow_min_agreement,
+                               # or too many false approvals) goes back to shadow until it passes again (E3)
+fallback_min_audits = 20       # audits in the last period before the fallback can trigger
+ai_scope = "additive"          # additive | any: under "ai" the AI approves only new, cited facts; aliases,
+                               # supersessions, disputes, retirements and name merges stay with a person (E6)
+second_reviewer = false        # true | false: a second AI reviewer ([llm.jobs] review_second, best another model
+                               # family) must also approve before the AI's approval counts (E7)
+show_ai_verdict = "after_first_call"   # after_first_call | always: merge requests hide the AI's verdict;
+                               # intelkb review-session shows it after your own call (E5, against automation bias)
+meaning_on_flag = "remove"     # remove (flagged sentences are cut from AI-approved pages) | person (page goes to
+                               # a person). Under shadow/human the flags are shown in the merge request.
+
+[review.kinds]                 # optional per-kind overrides: "auto" | "ai" | "shadow" | "human"
+# add_source = "auto"          # an extra source for a fact that already exists
+# new_fact = "ai"
+# new_entity = "ai"
+# alias = "ai"                 # a new name that may be an existing entity
+# dispute = "human"            # two sources disagree
+# supersede = "ai"             # a newer source replaces an older value
+# retire = "human"
+# wiki_page = "ai"
+# concept_page = "ai"
+# comparison = "auto"         # comparison tables, built mechanically from approved facts
+# finding = "ai"
+# ontology = "human"           # strongly recommended to keep "human"
+
+[review_screen]                # intelkb review-session (E5; docs/REVIEWER_ROUTINE.md)
+batch_size = 12                # items per session (10-15 recommended)
+minutes = 15                   # hard stop
+risky_share = 0.7              # share of risky items (AI reject/escalate, low score, flags, disputes); the rest
+                               # is a random audit of routine items. No planted test items in your batches.
+counter_evidence_rate = 0.3    # share of items shown with what else the KB holds on the subject and property
+double_review_rate = 0.05      # share of items a second, different person also decides (people's agreement)
+reason_codes = ["not_in_quote", "wrong_value", "wrong_entity", "outdated", "duplicate", "unreliable_source",
+                "out_of_scope", "other"]   # a reject needs one of these
+
+# ---------------------------------------------------------------- operations (docs/OPERATIONS.md)
+[concurrency]                  # several writers (nightly task, poll task, MCP server) on one KB
+rebuild_open_branches = true   # true | false: after merges, regenerate open bot proposal branches on the
+                               # new main so they still merge cleanly (false: leave them, people resolve conflicts)
+lock_timeout_s = 600           # how long a writer waits for the KB write lock (data/<kb>/.write.lock)
+proposal_lock_wait_s = 20      # an agent proposal waits this long, then is queued until the nightly run ends
+
+[log]
+enabled = true                 # true | false: append one line per event to log.md in the KB repo
+file_dir = "../logs"            # Python log messages -> <dir>/intelkb.log, rotated safely across processes; "" = off
+
+[gaps]
+enabled = true                 # true | false: record searches with no approved answer in data/<kb>/gaps.jsonl
+group_threshold = 85           # 0-100 similarity for grouping gap queries in the digest
+
+[names]                        # names across scripts: matching, merges, undo (docs/NAMES.md)
+engine = "probabilistic"       # probabilistic | fuzzy
+                               # probabilistic: Hebrew/Arabic/Persian/Latin spellings meet on one key, weighted
+                               #   evidence per entity type, common names down-weighted, a merge needs a second signal
+                               # fuzzy: the old rule (string similarity, [facts] fuzzy_*_threshold); Latin-script KBs only
+match_bits = 10.0              # evidence weight for an automatic merge (also needs a second signal); higher: fewer merges
+review_bits = 3.0              # evidence weight to send a pair to a person; lower: more pairs to review
+require_corroborator = true    # true | false: a merge on a new spelling needs a shared source, neighbour or id (B3)
+common_min_entities = 2        # a name word used by this many entities of one type counts as common (2-5)
+common_names = []              # extra common name words for your material, any script, e.g. ["Haddad", "חדאד"]
+llm_check = "suggest"          # suggest | merge | off: the older one-call "same entity?" check, used only for pairs
+                               # the AI did not already decide under ai_merge (below). suggest: advice shown to the
+                               # person; merge: old rule, model may merge alone (not B3; use ai_merge = "earned");
+                               # off: no call. ai_merge = "never" switches this off too.
+ai_merge = "shadow"            # shadow | earned | never: the AI also decides every name pair that goes to a person
+                               # (merge / keep apart / unsure, with reason and evidence; docs/NAMES.md section 7).
+                               # shadow: recorded next to the person's call, nothing changes (review-audit and
+                               #   `intelkb names eval` measure agreement per kind).
+                               # earned: the AI may merge pairs of a kind whose audit passed (E3 rules, nightly,
+                               #   data/<kb>/names_earned.json), never against a hard block (numbers/designators,
+                               #   different written vowels, never-merge list, common person name without a second
+                               #   signal); merges are undoable and in the digest. Needs [review.kinds] alias = "ai"
+                               #   (or preset balanced/ai_first): under the shadow preset earned stays shadow,
+                               #   under strict there is no AI on name pairs.
+                               # never: no AI decision on name pairs.
+                               # Per kind instead of one value: ai_merge = { default = "shadow", alias = "earned" }
+                               # (kinds: alias, name_cross_script, name_merge, name_split)
+wrong_merge_weight = 5.0       # a wrong merge (AI merge, person kept apart) counts this many missed merges in the
+                               # weighted error of review-audit and names eval; 1 = equal; 3-10
+earn_max_weighted_error = 0.05 # a name kind earns trust only with a weighted error at most this (and the E3 rule)
+ai_duplicates_per_night = 20   # possible duplicate entities the AI decides each night (0 = none; `intelkb names shadow`)
+max_candidates = 10            # entities scored per name (blocking); 5-30
+alias_tables = []              # optional, off: alias lists, CSV/TSV with columns group,name[,lang]. Entries:
+                               #   "aliases/internal.tsv"  your own table (relative to the KB repo); wins over imported
+                               #   { path = "../offline/alias_lists/wikidata_countries.tsv", trusted = false }
+                               #     an imported list (scripts/fetch_alias_lists.py; relative to config\ or the KB repo).
+                               #     trusted = false (default): a hit only suggests, a person decides;
+                               #     trusted = true: a hit counts as a known spelling (hard blocks still win)
+                               # Lists in the bundle: offline/alias_lists/manifest.json (docs/NAMES.md section 5)
+never_merge_on_undo = true     # true | false: undoing a merge also puts the pair on the never-merge list
+
+[checks]
+nightly = true                 # true | false: run the wider health checks every night (counts in the digest)
+near_duplicate_threshold = 90  # 0-100 name similarity for "near-duplicate entity" warnings ([names] engine = "fuzzy";
+                               # the probabilistic engine uses [names] review_bits)
+
+[sources]
+keep_originals = "both"        # both | local | git_lfs | none
+                               # both: always a local copy, plus a Git LFS copy in the KB repo when git-lfs is
+                               #       installed AND the Git server accepts LFS (checked once with a tiny probe
+                               #       push to a scratch branch; result in data/<kb>/lfs_state.json, shown by
+                               #       doctor; if it fails: local only, with a warning)
+                               # local: copy each source file's bytes to data/<kb>/originals/<sha256>.<ext>
+                               # git_lfs: store them in the KB repo under originals/ via Git LFS (needs git-lfs
+                               #          on the PC and LFS on the Git server; falls back to local)
+                               # none: keep only the text snapshot
+
+[import_kb]                    # import KBs built earlier by AI as UNVERIFIED material (docs/IMPORT_KB.md)
+                               # Nothing happens unless you run `intelkb import-kb <folder> --name <label>`.
+                               # The first run of a label is a dry run (report only); an import is a merge request.
+folders = []                   # optional named folders, so `intelkb import-kb --name old-wiki` needs no path:
+                               #   [[import_kb.folders]]
+                               #   name = "old-wiki"
+                               #   path = "D:\\kb\\old-wiki"
+                               #   include = ["*.md"]                    # optional, per folder
+                               #   front_matter = { sources = ["raw"] }  # optional, per folder
+include = []                   # file globs to import; [] = *.md *.markdown *.txt *.html *.htm *.docx *.pdf *.json
+                               # *.yaml *.yml. Example: ["*.md", "*.docx"]
+exclude = []                   # globs (file name or path relative to the folder), e.g. ["drafts/*", "*.bak"];
+                               # .git, .obsidian, .trash and Office lock files are always skipped
+link_patterns = []             # extra regexes for references to raw files, named group `target`, e.g.
+                               # ['Source:\s*(?P<target>\S+)', 'REF\[(?P<target>[^\]]+)\]']. Built in: markdown
+                               # links, [[wiki]] links, URLs, Windows/UNC/relative file paths, front-matter keys
+front_matter = {}              # which front-matter keys hold what; tried before the built-in names. Fields: title,
+                               # date, sources (raw files the page summarises: paths, names, URLs, SHA-256 or
+                               # {path, sha256, title}), aliases, entities, tags, id. Example:
+                               # front_matter = { title = ["Title"], sources = ["raw_docs", "derived_from"] }
+layer = "imported"             # search layer of imported pages (labelled unverified). "imported" is the name the
+                               # MCP layers= filter knows; another name works in search but not in that filter
+max_files_per_run = 2000       # new or changed files imported per run (0 = no limit); the rest on the next run
+max_file_mb = 50               # skip files larger than this (0 = no limit)
+extract_facts = false          # true: also extract candidate facts from imported pages (LLM calls, within
+                               # [limits] llm_calls_per_night; reviewed by a person like every change). false: none
+seeds = []                     # seed files written with every run (never applied): "aliases" (candidate alias
+                               # table, CSV, use with trusted = false), "topics" (suggested topic tree), "questions"
+                               # (hints for `intelkb questions-draft --hints`), "eval" (candidate eval questions,
+                               # not frozen, not for the held-out set), or ["all"]. [] = none
+report_dir = ""                # where reports and seeds go; "" = data/<kb>/import_kb/<label>/
+always_dry_run_first = true    # true: a label's first run only writes the report; false: import straight away
+
+[langfuse]                     # tracing of every LLM call and job (docs/OPERATIONS.md#langfuse)
+enabled = "auto"               # auto | on | off   (auto: on when host and both key env vars are set)
+host = ""                      # e.g. "http://langfuse.internal"; empty = off
+public_key_env = "LANGFUSE_PUBLIC_KEY"
+secret_key_env = "LANGFUSE_SECRET_KEY"
+sample_rate = 1.0              # 0-1: share of jobs traced
+include_text = true            # true | false: false sends only hashes and lengths of prompts/responses
+flush_every = 20               # events queued before a batch is sent (also sent every 2 s)
+trace_mcp_tools = true         # true | false: each MCP tool call is a trace
+local_jsonl = false            # true | false: when Langfuse is not configured, write the same traces to
+                               # <workspace root>/traces/traces-YYYY-MM-DD-<pid>.jsonl (all KBs) (pilot profile: true). Self-hosting
+                               # Langfuse needs Docker (Postgres, ClickHouse, Redis, S3): use a server if one exists.
+local_keep_days = 30           # local trace files older than this are deleted
+
+[reprocess]                    # re-run jobs whose prompt or model changed (docs/OPERATIONS.md#reprocess)
+auto = false                   # true | false: each night, re-run outdated items within the budget below
+jobs = ["cards", "facts"]      # cards | facts | wiki | working | review
+per_night = 20                 # most sources/pages/facts reprocessed per night (they share the LLM budget)
+
+[kb_profile]                   # one switch for groups of features; see docs/PROFILES.md
+name = "pilot"                 # pilot (core only: facts, review, topic wiki, gaps, checks, eval) | full (everything on) | custom (only what is set here)
+                               # values you set explicitly in settings.toml always win over the profile
+
+# ---------------------------------------------------------------- schema and working wiki (docs/ARCHITECTURE.md)
+[schema]                       # SCHEMA.md in each KB repo: the rulebook every AI job follows
+enabled = true                 # true | false: inject SCHEMA.md into the AI prompts (cards, facts, pages, review, answers)
+max_chars = 6000               # trim SCHEMA.md to this many characters in prompts (the start is kept: hard rules first)
+
+[answers]                      # agents' answers checked by verify_answer
+citation_level = "claim"       # claim | sentence | paragraph   (same meaning as [wiki] citation_level)
+
+[working_wiki]                 # AI-owned working wiki (wiki/working/): overview, synthesis, narrative pages
+enabled = true                 # true | false
+max_pages = 40                 # narrative pages in total (overview, synthesis and index not counted)
+max_new_pages_per_run = 5      # new pages the AI may start per nightly run
+max_cards_per_page = 12        # document cards given to the AI per page
+max_passages = 24              # source passages given per page (each passage_chars long at most)
+passage_chars = 600
+max_facts = 60                 # facts (approved and candidate) given per page
+max_page_chars = 12000         # how much of the current page is sent when updating it
+
+[safety]                       # instructions hidden in documents ("prompt injection"); see docs/AI_REVIEW.md
+detect = true                      # true | false: scan passages at ingest for instruction-like text (safety.py)
+force_human_on_suspicious = true   # a change whose quote or source passage looks like instructions to an AI,
+                                   # or whose subject is the KB / its agents / its review, always goes to a person
+# self_subject_terms = "..."       # regex of subjects that count as "about the KB itself" (default in safety.py)
+strip_hidden_text = true           # true | false: remove text a reader cannot see from Word/PDF (hidden runs,
+                                   # white or tiny text, invisible PDF text) and flag the passage (hidden.py)
+
+[models]                       # bundled offline models (offline/models, written by scripts/build_offline.ps1)
+dir = "../offline/models"      # folder with manifest.json (sizes + SHA-256 of every model file)
+verify = "startup"             # startup | doctor | off: check model files against the manifest before
+                               # serve / nightly / ingest / index / reprocess (re-hashes only changed files)
+
+[index]                        # the LanceDB search index (rebuildable from the KB repo: intelkb index --rebuild)
+keep_versions_hours = 24       # drop LanceDB table versions older than this (after syncs, at most hourly,
+                               # and nightly); 0 = keep all. Versions younger than 1 h are always kept while
+                               # another process reads the index. Generations: docs/OPERATIONS.md#index-generations
+
+[language]                     # language the AI writes in (cards, wiki/concept pages, working wiki); docs/CITATIONS.md
+output = "he"                  # he | en | mixed | both
+                               # mixed: cards in each document's own language, pages in `wiki` below
+                               # both: Hebrew and English versions (pages <id>.md + <id>.en.md) to compare
+                               # quotes always stay in the original language; names and codes are never translated
+wiki = "he"                    # page language when output = "mixed": he | en
+
+[citations]                    # numbered notes in every generated text; Word export with real notes (docs/CITATIONS.md)
+style = "footnote"             # footnote | endnote   (Word: Ctrl+Alt+F / Ctrl+Alt+D)
+placement = "claim"            # claim: note right after the sentence or clause it supports | paragraph: at paragraph end
+# Templates: {field}; a part in [? ... ?] is dropped when a field inside it is empty. Fields: n, first_n,
+# quote, ref, source_ref, source_id, source_class, cite_key, fact_id, status, title, originator, date,
+# version, location, link, original_link, reliability, credibility, item_type, item_id, item_<group>,
+# based_on_items, based_on_facts, kind, approved_by. Set them from the organisation's citation rules.
+note_template = '[?{source_ref} · ?]{title}[?, {originator}?][?, {date}?][?, v{version}?][?, {location}?][?: "{quote}"?][? (based on items: {based_on_items})?][? <{link}>?]'
+item_template = '{item_type} {item_id}[?, {date}?][?, {location}?][?: "{quote}"?][? <{link}>?]'
+page_template = '{title} ({kind}[?, {date}?][?, approved by {approved_by}?])[? (facts: {based_on_facts})?][? (based on items: {based_on_items})?][? <{link}>?]'
+short_template = "{ref}, n. {first_n}"   # later notes to an already-cited source (Word export)
+fields_required = []           # e.g. ["item_id", "quote"]: notes lacking them are listed as warnings
+default_class = "synthesis"    # class of a source that matches no item type: synthesis | item
+head_chars = 3000              # how much of the start of a document item-type detection reads
+item_types = []                # set as [[citations.item_types]] blocks in settings.toml; neutral examples:
+# [[citations.item_types]]
+# name = "report"                          # shown in notes as the item type
+# detect_text = '^\s*REPORT\s+NO\.?'      # regex on the start of the text | detect_filename | detect_property | detect_label
+# id_pattern = '(?P<id>R-(?P<year>\d{4})-(?P<number>\d+))'   # named groups -> item_<name> fields
+# id_from = "text"                         # text | filename | title | property:<Name>
+# note_template = '{item_type} {item_id}[?, {item_year}?][?: "{quote}"?][? <{link}>?]'
+# [[citations.item_types]]
+# name = "message"
+# detect_property = "ItemType=message"     # Word/PowerPoint/Excel custom property (Name=regex)
+# id_pattern = '(?P<id>MSG-\d+)'
+# id_from = "property:ItemId"
+
+[ontology]                     # ontology method (research C1-C5; docs/ONTOLOGY_GUIDE.md)
+questions = "ontology/competency_questions.yaml"   # competency questions in the KB repo (AI drafts, a person approves)
+max_questions = 40             # `intelkb questions-draft` stops at this many approved questions (15-40 recommended)
+discovery = "questions"        # questions | whole
+                               # questions: `intelkb discover` models one approved question at a time (falls back to
+                               #            whole while no question is approved). whole: one proposal from the samples.
+min_docs = 3                   # a proposed term must appear in at least this many sample documents
+max_classes = 25               # size caps for discovery and `intelkb ontology-test` (small models need small type sets)
+max_properties = 40
+max_depth = 3                  # levels of KB classes (standard parent classes do not count)
+max_children = 7               # sub-topics per topic in the proposed topic tree
+vocab_prompt_terms = 200       # standard vocabulary terms shown to the model during discovery
+unknown_relations = "queue"    # queue | flag
+                               # queue: an extracted relation that fits no approved property is not kept as a fact; it goes to
+                               #        ontology/candidate_properties.yaml for the next ontology version (a person decides)
+                               # flag: keep it as a flagged candidate (never promoted; shown in the digest), as before
+canonicalize_min = 90          # 0-100: a relation name this similar to an approved property's name or label is mapped to it
+                               # (a person checks every similarity mapping); exact names and labels always map
+canonicalize_llm = false       # true | false: the model confirms similar names and picks a property for unknown ones
+                               # (one short call per such fact); off = names and labels only
+functional_min_share = 0.95    # `intelkb ontology-stats`: single-valued when at least this share of subjects has one value
+functional_min_entities = 5    #   ... and at least this many subjects are known (else "not enough data")
+
+[format]                       # data format versioning (docs/DATA_FORMAT.md; `intelkb migrate`)
+allow_read_older = true        # true | false: search and other reads still work on a KB whose data format is
+                               # older than this code (writes are always refused until it is migrated);
+                               # data NEWER than this code is always refused (install the newer bundle)
+
+# ---------------------------------------------------------------- governance (docs/GOVERNANCE.md; research I1-I7)
+# Open by default: nothing is closed to agents or people until you issue tokens or set labels.
+[agents]                       # per-agent tokens: intelkb agent-token add <agent> (shown once, stored hashed)
+tokens_file = "agent_tokens.json"   # next to settings.toml; hashes only. Once any token was issued, require_token
+                                    # "auto" requires a token from every caller (until require_token = "off")
+default_scopes = ["read", "propose"]   # read | propose (propose_change, propose_finding, report_wrong_fact, export_docx)
+anonymous_scopes = ["read", "propose"] # callers without a token while none is required; e.g. ["read"] = read-only
+shared_token_scopes = ["read", "propose"]   # callers with the shared INTELKB_MCP_TOKEN
+default_days = 90              # expiry of new tokens (rotate every 90 days); 0 = never
+default_rate_per_minute = 0    # per token; 0 = no limit; e.g. 120
+anonymous_rate_per_minute = 0  # callers without an agent token; 0 = no limit
+bind_agent_name = false        # true: propose_* agent= must equal the token's agent id
+
+[audit]                        # one hash-chained line per MCP tool call and auth failure
+enabled = true                 # true | false
+dir = "../logs/audit"          # audit-YYYY-MM-DD.jsonl
+include_args = false           # false: only hashes of arguments and queries | true: also the argument text
+anchor_in_git = false          # true: after each nightly run write the chain's last hash into each KB repo
+                               #   (governance/audit-anchors.jsonl), so a rewritten log is noticed
+keep_days = 0                  # delete audit files older than this after nightly runs; 0 = keep all
+
+[secrets]                      # where the secrets named by *_env settings come from (docs/GOVERNANCE.md#secrets)
+store = "env"                  # env (environment variables) | keyring (Windows Credential Manager only) |
+                               # keyring_then_env (Credential Manager, then the variable)
+keyring_service = "intel-kb"   # Credential Manager entries: intelkb secret set <NAME>
+
+[reports]                      # report_wrong_fact tool and `intelkb reports` (docs/INCIDENTS.md)
+enabled = true                 # true | false (the tool refuses)
+mark_needs_recheck = false     # true: a report also sets the fact to needs_recheck at once (direct commit)
+
+[retention]                    # retention classes (docs/GOVERNANCE.md#retention); nothing is ever deleted by it
+enabled = false                # true: every nightly run opens a retraction merge request for sources past their period
+default_class = ""             # class of sources without one; "" = keep forever
+rules = []                     # [[retention.rules]] path_glob = "*/daily-reports/*"  class = "short"
+[retention.classes]            # class name = days after first ingest; 0 = forever. Examples:
+# short = 365
+# standard = 2555
+
+[watchdog]                     # intelkb watchdog (register_tasks.ps1 -Watchdog runs it hourly)
+nightly_max_age_h = 30         # FAIL when the last good nightly run is older; 0 = not checked (use 54 for every 2 days)
+poll_max_age_h = 1             # 0 = not checked
+backup_max_age_h = 0           # e.g. 192 for a weekly backup; 0 = not checked
+disk_warn_pct = 70
+disk_fail_pct = 85
+check_server = true            # GET /health on the MCP server
+health_url = ""                # "" = http://127.0.0.1:<server.port>/health
+canary_every_h = 24            # test questions at most this often
+canary = []                    # test questions; example:
+# [[watchdog.canary]]
+# kb = "payments"
+# query = "who owns Core Banking"
+# expect = "Finance IT"                   # text or id that must appear in the hits
+max_auth_failures = 20         # WARN above this many failed logins in 24 h
+event_log = false              # true: also write a Windows Application log entry on FAIL (source registered by service.ps1)
+status_file = "../logs/watchdog.json"
+
+[service]                      # how the MCP server runs (docs/GOVERNANCE.md#service)
+mode = "task"                  # task (scheduled task at logon, default) | winsw (Windows service via
+                               # scripts\service.ps1 -Action Install, needs admin once)
+name = "intelkb-server"        # service id

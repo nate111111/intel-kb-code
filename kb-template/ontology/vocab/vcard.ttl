@@ -1,0 +1,32 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+# Subset of W3C vCard Ontology (https://www.w3.org/TR/vcard-rdf/): contact details.
+<http://www.w3.org/2006/vcard/ns> a owl:Ontology ; rdfs:label "vCard subset" ; owl:versionInfo "intelkb-vocab-1" .
+vcard:Kind a owl:Class ; rdfs:label "Contact" ;
+    rdfs:comment "A person, group, organisation or place as a contact." .
+vcard:Address a owl:Class ; rdfs:label "Address" ;
+    rdfs:comment "A delivery or postal address." .
+vcard:fn a owl:DatatypeProperty ; rdfs:label "formatted name" ;
+    rdfs:comment "The full name as written." .
+vcard:hasEmail a owl:ObjectProperty ; rdfs:label "has email" ;
+    rdfs:comment "An email address." .
+vcard:hasTelephone a owl:ObjectProperty ; rdfs:label "has telephone" ;
+    rdfs:comment "A telephone number." .
+vcard:hasAddress a owl:ObjectProperty ; rdfs:label "has address" ; rdfs:range vcard:Address ;
+    rdfs:comment "A postal address." .
+vcard:street-address a owl:DatatypeProperty ; rdfs:label "street address" ; rdfs:domain vcard:Address ;
+    rdfs:comment "Street and number." .
+vcard:locality a owl:DatatypeProperty ; rdfs:label "locality" ; rdfs:domain vcard:Address ;
+    rdfs:comment "City or town." .
+vcard:region a owl:DatatypeProperty ; rdfs:label "region" ; rdfs:domain vcard:Address ;
+    rdfs:comment "Region, state or district." .
+vcard:country-name a owl:DatatypeProperty ; rdfs:label "country name" ; rdfs:domain vcard:Address ;
+    rdfs:comment "Country." .
+vcard:postal-code a owl:DatatypeProperty ; rdfs:label "postal code" ; rdfs:domain vcard:Address ;
+    rdfs:comment "Postal code." .
+vcard:hasOrganizationName a owl:DatatypeProperty ; rdfs:label "organization name" ;
+    rdfs:comment "Name of the organisation the contact belongs to." .
+vcard:hasTitle a owl:DatatypeProperty ; rdfs:label "title" ;
+    rdfs:comment "Position or job title of the contact." .

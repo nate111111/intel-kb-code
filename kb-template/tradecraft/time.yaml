@@ -1,0 +1,44 @@
+# Time (docs/TRADECRAFT.md#time). Two clocks, kept apart:
+#   world time  when the fact was true in the world:  valid_from / valid_until, as_of
+#   KB time     when the KB believed it:             recorded_at / retired_at
+# plus reported_at (date the source reported it), extracted_at (when we extracted it) and review_by.
+#
+# Ask "what was true on date X" with as_of=X, and "what did we know on date Y" with known_at=Y
+# (find_facts / get_entity, and `intelkb ach --as-of`).
+
+# Wikidata-style rank: which of several live values to show first.
+ranks: [preferred, normal, deprecated]
+default_rank: normal
+
+# Time qualifiers: words in a quote that change how a date is read. The code matches them on every new
+# candidate fact (stored as time_qualifiers, date_precision, time_effect), and writing prompts get the
+# list ([tradecraft] prompt_rules). Add your own nuances here (any language). Each one:
+#   pattern     regex matched against the quote (case-insensitive)
+#   meaning     a short explanation shown to the AI and in explain_fact
+#   precision   day | month | year | approximate | open   (how exact the date is)
+#   effect      none | start | end | ongoing | planned | reported   (what the date marks)
+qualifiers:
+  - {name: approximately, pattern: '\b(about|around|approximately|circa|c\.)\b|בערך|כ-|לערך|حوالي|تقريبا',
+     meaning: "the date is approximate", precision: approximate, effect: none}
+  - {name: since, pattern: '\b(since|from)\b|מאז|החל מ|منذ',
+     meaning: "the fact holds from this date on", precision: day, effect: start}
+  - {name: until, pattern: '\b(until|till|through)\b|עד|حتى',
+     meaning: "the fact holds until this date", precision: day, effect: end}
+  - {name: as_of, pattern: '\b(as of|at the time of)\b|נכון ל|נכון לתאריך|اعتبارا من',
+     meaning: "the fact was true on this date; later state unknown", precision: day, effect: ongoing}
+  - {name: planned, pattern: '\b(plans? to|scheduled|expected to|will)\b|מתוכנן|צפוי|عازم|من المتوقع',
+     meaning: "a plan or expectation, not a completed event", precision: open, effect: planned}
+  - {name: reported, pattern: '\b(reportedly|according to)\b|לפי|על פי|נמסר|وفقا|حسب',
+     meaning: "the date is when it was reported, not when it happened", precision: day, effect: reported}
+
+# A newer value replaces an older one automatically only when its date is firm. Candidates whose quote
+# carries one of these effects or precisions go to a person as a dispute instead.
+no_auto_supersede: [planned, approximate, open]
+
+# Review-by: how long a fact stays current before an owner must re-check it (review.yaml has owners).
+# Days after recorded_at / verified_at. 0 = never. Per property overrides the default.
+review_after_days:
+  default: 0
+  by_property: {}
+  #   role: 365
+  #   location: 90

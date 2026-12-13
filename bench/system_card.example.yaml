@@ -1,0 +1,69 @@
+# System card: describes one knowledge system AND tells bench how to ask it.
+# One card per system, filled in by whoever built or ran it. Shareable: no data, no secrets.
+
+name: friend-a                       # short, no spaces; used in file names and the report
+owner: "Dana"
+approach: "LLM wiki (Karpathy-style markdown pages + index.md)"   # wiki | chunk RAG | GraphRAG | facts KB | ...
+versions: {system: "git 1a2b3c", python: "3.11.9"}
+models:
+  ingest: "qwen3-8b"                 # model used to build the knowledge (if any)
+  answer: "qwen3-8b"                 # model that writes answers - the same for every system where possible
+  embedding: "bge-m3 (local)"
+
+corpus_hash: ""                      # copy from corpus.json after ingesting exactly that folder; a mismatch is flagged
+
+# Where and how it ran. Run every system on the same PC when you can.
+same_pc: true                        # true if it ran on the same PC as the other systems
+hardware: {machine: "KB-PC", cpu: "i5", ram_gb: 16, gpu: "none", os: "Windows 11"}
+
+ingest:                              # measure with: python wrap_template.py --ingest  (see README)
+  procedure: "python build_wiki.py --src D:\\bench-data"
+  time_min: 95
+  peak_ram_mb: 2100
+  llm_calls: 1840
+  tokens: 3900000
+  review_minutes: 0                  # people's time spent reviewing or fixing what it built
+setup_effort: "2 h"                  # time from nothing to first answer
+known_limits: "No citations for synthesis pages; images skipped."
+how_to_query: "wrap_template.py reads a question, prints JSON"
+
+# How bench asks it. Pick ONE adapter:
+#   answers_file  you ran it yourself and hand in answers.jsonl   (always works)
+#   command       bench runs a command per question that prints JSON
+#   http          bench POSTs JSON to a URL
+#   mcp           bench calls a tool on an MCP server
+adapter: command
+options:
+  cmd: 'C:\bench\friend-a\.venv\Scripts\python.exe C:\bench\friend-a\wrap_template.py'
+  cwd: 'C:\bench\friend-a'
+  timeout_s: 300
+  response:                          # where the answer sits in the printed JSON (defaults shown)
+    answer: answer
+    citations: citations
+    citation_file: file
+    citation_quote: quote
+    retrieved: retrieved
+
+# Other adapters, for reference:
+# adapter: answers_file
+# options: {path: answers/friend-a.jsonl}
+#
+# adapter: http
+# options:
+#   url: http://localhost:8000/ask
+#   body: {query: "{question}", top_k: 8}
+#   headers: {Authorization: "Bearer ${FRIEND_A_TOKEN}"}
+#   response: {answer: "result.text", citations: "result.sources", citation_file: "path", citation_quote: "snippet"}
+#
+# adapter: mcp
+# options:
+#   url: http://localhost:9000/mcp
+#   tool: ask
+#   args: {question: "{question}"}
+#   response: {answer: answer, citations: sources}
+
+# For a server (http / mcp adapters): which processes to measure for RAM and CPU while it answers.
+# Not needed for `command` (bench measures the command it starts) or `answers_file` (use the ingest block).
+# monitor:
+#   name: python.exe
+#   cmdline_contains: friend_a_server      # or: pid: 1234

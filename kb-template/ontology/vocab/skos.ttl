@@ -1,0 +1,20 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Subset of W3C SKOS (https://www.w3.org/TR/skos-reference/): labels in every language and script, topic tree.
+<http://www.w3.org/2004/02/skos/core> a owl:Ontology ; rdfs:label "SKOS subset" ; owl:versionInfo "intelkb-vocab-1" .
+
+skos:Concept a owl:Class ; rdfs:label "Concept" ; rdfs:comment "An idea or topic, e.g. a node of the topic tree." .
+skos:prefLabel a owl:AnnotationProperty ; rdfs:label "preferred label" ; rdfs:comment "The main name, one per language (tag it: @he, @ar, @fa, @en, @he-Latn)." .
+skos:altLabel a owl:AnnotationProperty ; rdfs:label "alternative label" ; rdfs:comment "Another accepted name: alias, acronym, transliteration." .
+skos:hiddenLabel a owl:AnnotationProperty ; rdfs:label "hidden label" ; rdfs:comment "A misspelling or variant kept for search only." .
+skos:notation a owl:DatatypeProperty ; rdfs:label "notation" ; rdfs:comment "A code or designator, e.g. an item number." .
+skos:broader a owl:ObjectProperty ; rdfs:label "broader" ; rdfs:domain skos:Concept ; rdfs:range skos:Concept ; rdfs:comment "The more general topic." .
+skos:narrower a owl:ObjectProperty ; owl:inverseOf skos:broader ; rdfs:label "narrower" ; rdfs:comment "A more specific topic." .
+skos:exactMatch a owl:ObjectProperty ; rdfs:label "exact match" ; rdfs:comment "Same concept in another scheme (e.g. a Wikidata id)." .
+skos:ConceptScheme a owl:Class ; rdfs:label "Concept scheme" ; rdfs:comment "A set of concepts: a code list or a topic tree." .
+skos:inScheme a owl:ObjectProperty ; rdfs:label "in scheme" ; rdfs:range skos:ConceptScheme ; rdfs:comment "The scheme a concept belongs to." .
+skos:related a owl:ObjectProperty ; rdfs:label "related" ; rdfs:comment "An associated concept that is neither broader nor narrower." .
+skos:closeMatch a owl:ObjectProperty ; rdfs:label "close match" ; rdfs:comment "A similar concept in another scheme; close enough for search, not for reasoning." .
+skos:definition a owl:AnnotationProperty ; rdfs:label "definition" ; rdfs:comment "A full statement of the meaning of a concept." .

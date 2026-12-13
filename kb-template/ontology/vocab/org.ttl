@@ -1,0 +1,60 @@
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Subset of the W3C Organization Ontology (https://www.w3.org/TR/vocab-org/). Comments paraphrased.
+<http://www.w3.org/ns/org> a owl:Ontology ; rdfs:label "ORG subset" ; owl:versionInfo "intelkb-vocab-1" .
+
+org:Organization a owl:Class ; rdfs:label "Organization" ;
+    rdfs:comment "A group of people organised into a community or other social, commercial or political structure." .
+org:FormalOrganization a owl:Class ; rdfs:subClassOf org:Organization ; rdfs:label "Formal organization" ;
+    rdfs:comment "An organisation recognised in the world at large, e.g. a company, agency or ministry." .
+org:OrganizationalUnit a owl:Class ; rdfs:subClassOf org:Organization ; rdfs:label "Organizational unit" ;
+    rdfs:comment "A department, unit or team that is part of a larger organisation and not recognised on its own." .
+org:Post a owl:Class ; rdfs:label "Post" ;
+    rdfs:comment "A position in an organisation that exists independently of the person who holds it." .
+org:Membership a owl:Class ; rdfs:label "Membership" ;
+    rdfs:comment "A relation between a person and an organisation, with a role and a time period." .
+org:Role a owl:Class ; rdfs:label "Role" ;
+    rdfs:comment "A role a person has in an organisation, e.g. director or analyst." .
+org:Site a owl:Class ; rdfs:label "Site" ;
+    rdfs:comment "An office or other premises where an organisation is located." .
+org:ChangeEvent a owl:Class ; rdfs:label "Change event" ;
+    rdfs:comment "An event that changed an organisation: founding, merger, renaming, split or closure." .
+
+org:memberOf a owl:ObjectProperty ; rdfs:label "member of" ; rdfs:range org:Organization ;
+    rdfs:comment "Is a member of the organisation." .
+org:hasMember a owl:ObjectProperty ; owl:inverseOf org:memberOf ; rdfs:label "has member" ;
+    rdfs:domain org:Organization ; rdfs:comment "The organisation has this member." .
+org:headOf a owl:ObjectProperty ; rdfs:subPropertyOf org:memberOf ; rdfs:label "head of" ;
+    rdfs:range org:Organization ; rdfs:comment "Leads or heads the organisation." .
+org:memberDuring a owl:ObjectProperty ; rdfs:label "member during" ; rdfs:domain org:Membership ;
+    rdfs:comment "The time period of a membership." .
+org:holds a owl:ObjectProperty ; rdfs:label "holds" ; rdfs:range org:Post ;
+    rdfs:comment "The person holds this post." .
+org:heldBy a owl:ObjectProperty ; owl:inverseOf org:holds ; rdfs:label "held by" ; rdfs:domain org:Post ;
+    rdfs:comment "The post is held by this person." .
+org:postIn a owl:ObjectProperty ; rdfs:label "post in" ; rdfs:domain org:Post ; rdfs:range org:Organization ;
+    rdfs:comment "The organisation the post belongs to." .
+org:hasSubOrganization a owl:ObjectProperty ; rdfs:label "has sub-organization" ;
+    rdfs:domain org:Organization ; rdfs:range org:Organization ;
+    rdfs:comment "The organisation has this sub-organisation." .
+org:subOrganizationOf a owl:ObjectProperty ; owl:inverseOf org:hasSubOrganization ;
+    rdfs:label "sub-organization of" ; rdfs:domain org:Organization ; rdfs:range org:Organization ;
+    rdfs:comment "Is a sub-organisation of the other organisation." .
+org:unitOf a owl:ObjectProperty ; rdfs:subPropertyOf org:subOrganizationOf ; rdfs:label "unit of" ;
+    rdfs:domain org:OrganizationalUnit ; rdfs:range org:FormalOrganization ;
+    rdfs:comment "The unit belongs to the formal organisation." .
+org:reportsTo a owl:ObjectProperty ; rdfs:label "reports to" ;
+    rdfs:comment "Reports to a post or person (reporting line)." .
+org:basedAt a owl:ObjectProperty ; rdfs:label "based at" ; rdfs:range org:Site ;
+    rdfs:comment "Works at or is located at the site." .
+org:hasSite a owl:ObjectProperty ; rdfs:label "has site" ; rdfs:domain org:Organization ; rdfs:range org:Site ;
+    rdfs:comment "The organisation has premises at the site." .
+org:identifier a owl:DatatypeProperty ; rdfs:label "identifier" ; rdfs:domain org:Organization ;
+    rdfs:comment "An official identifier of the organisation, e.g. a registration number." .
+org:changedBy a owl:ObjectProperty ; rdfs:label "changed by" ; rdfs:domain org:Organization ;
+    rdfs:range org:ChangeEvent ; rdfs:comment "The organisation was changed by this event." .
+org:resultedFrom a owl:ObjectProperty ; rdfs:label "resulted from" ; rdfs:domain org:Organization ;
+    rdfs:range org:ChangeEvent ; rdfs:comment "The organisation came out of this event (e.g. a merger)." .

@@ -1,0 +1,56 @@
+# intel-kb change gate for Bitbucket Server / Data Center with Bamboo (offline). docs/CI_INSIDE.md, "Bitbucket".
+# Bitbucket Server has no pipelines of its own (bitbucket-pipelines.yml is Bitbucket Cloud only,
+# which is on the internet). Use Jenkins (ci/Jenkinsfile with the "Bitbucket Server Integration"
+# plugin) or Bamboo with this file.
+# Bamboo: copy this folder to the repo root as bamboo-specs/, link the repository in Bamboo and turn
+# on "Scan for Bamboo Specs" for it (a Bamboo setting: ask Nate). Check the keys against your Bamboo
+# version (YAML Specs); project key IKB must exist.
+#
+# Agent: a Bamboo remote agent on the Windows PC that has the intel-kb venv, with a custom capability
+# "intelkb" (Agents > the agent > Capabilities). Set on that PC (not secret):
+#   setx INTELKB_PYTHON "C:\intel-kb\.venv\Scripts\python.exe"
+#   setx INTELKB_CHECK_SETTINGS "C:\intel-kb\config\settings.toml"   (optional: turns on the eval gate)
+---
+version: 2
+plan:
+  project-key: IKB
+  key: CHECK
+  name: intel-kb change check
+
+stages:
+  - Check:
+      jobs:
+        - Change check
+
+Change check:
+  requirements:
+    - intelkb
+  tasks:
+    - checkout:
+        force-clean-build: true
+    - script:
+        interpreter: WINDOWS_POWER_SHELL
+        scripts:
+          - |
+            # main = the nightly run (full); pull-request plan branches = the standard check
+            $mode = @()
+            if ("${bamboo.planRepository.branchName}" -eq "main") { $mode = @("-Full") }
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check_change.ps1 @mode
+            exit $LASTEXITCODE
+  final-tasks:
+    - test-parser:
+        type: junit
+        test-results: check-results/**/junit.xml
+  artifacts:
+    - name: check-results
+      location: check-results
+      pattern: "**/*"
+      required: false
+
+triggers:
+  - cron: 0 30 19 ? * *          # nightly 19:30 (Bamboo server time), outside the KB's 01:00-06:00 window
+
+branches:
+  create: for-pull-request        # a plan branch per pull request: the check runs on every PR
+  delete:
+    after-deleted-days: 7

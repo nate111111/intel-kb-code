@@ -1,0 +1,16 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skosxl: <http://www.w3.org/2008/05/skos-xl#> .
+# Subset of SKOS-XL (https://www.w3.org/TR/skos-reference/skos-xl.html): labels as things, for transliterations with their own data.
+<http://www.w3.org/2008/05/skos-xl> a owl:Ontology ; rdfs:label "SKOS-XL subset" ; owl:versionInfo "intelkb-vocab-1" .
+skosxl:Label a owl:Class ; rdfs:label "Label" ;
+    rdfs:comment "A name as a thing of its own, so it can carry script, transliteration scheme and source." .
+skosxl:literalForm a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "literal form" ; rdfs:domain skosxl:Label ;
+    rdfs:comment "The text of the label." .
+skosxl:prefLabel a owl:ObjectProperty ; rdfs:label "preferred label" ; rdfs:range skosxl:Label ;
+    rdfs:comment "The preferred label resource." .
+skosxl:altLabel a owl:ObjectProperty ; rdfs:label "alternative label" ; rdfs:range skosxl:Label ;
+    rdfs:comment "An alternative label resource." .
+skosxl:hiddenLabel a owl:ObjectProperty ; rdfs:label "hidden label" ; rdfs:range skosxl:Label ;
+    rdfs:comment "A label for search only." .

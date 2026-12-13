@@ -1,0 +1,112 @@
+# Windows self-test on a GitHub-hosted Windows machine.
+# Runs only when started on purpose: a push whose commit message contains [win-test],
+# or by hand (Actions tab > "Windows self-test" > Run workflow, once this file is on main).
+# Ordinary pushes skip the job, so they use no Actions minutes.
+name: Windows self-test
+
+on:
+  push:
+    branches: [windows-and-review]
+  workflow_dispatch:
+    inputs:
+      options:
+        description: "Extra options for scripts\\windows_selftest.ps1 (e.g. -SkipSecurity)"
+        required: false
+        default: ""
+      push_bundle:
+        description: "After a PASS, push the built bundle to nate111111/intel-kb-bundle (needs the INTELKB_BUNDLE_TOKEN secret)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write   # only used by the bundle step: commits bundle-pins\ to windows-and-review
+
+jobs:
+  selftest:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[win-test]') || contains(github.event.head_commit.message, '[push-bundle]')
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
+          Get-PSDrive C | Select-Object Used, Free
+          py -0p
+
+      # Model downloads are the slowest part; keep them between runs.
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: offline/models
+          key: models-${{ hashFiles('scripts/fetch_models.py', 'scripts/model_manifest.py') }}
+
+      - name: Run the Windows self-test (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $opts = "${{ github.event.inputs.options || '' }}"
+          $extra = @()
+          if ($opts) { $extra = $opts.Split(" ", [System.StringSplitOptions]::RemoveEmptyEntries) }
+          if (Test-Path "offline\models\manifest.json") { $extra += "-SkipModels" }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows_selftest.ps1 @extra
+          exit $LASTEXITCODE
+
+      # Push the bundle to the bundle repo, only on purpose: "[push-bundle]" in the commit message or
+      # the push_bundle input, and only after the self-test passed. The token (secret
+      # INTELKB_BUNDLE_TOKEN, contents read/write on intel-kb-bundle only) is never written to a file.
+      - name: Push the bundle to intel-kb-bundle
+        if: success() && (github.event.inputs.push_bundle == 'true' || contains(github.event.head_commit.message, '[push-bundle]'))
+        shell: powershell
+        env:
+          BUNDLE_TOKEN: ${{ secrets.INTELKB_BUNDLE_TOKEN }}
+        run: |
+          if (-not $env:BUNDLE_TOKEN) { throw "Secret INTELKB_BUNDLE_TOKEN is not set." }
+          git config --global user.name "intelkb bundle bot"
+          git config --global user.email "intelkb-bundle@users.noreply.github.com"
+          $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$($env:BUNDLE_TOKEN)"))
+          git config --global "http.https://github.com/nate111111/intel-kb-bundle.git.extraheader" "AUTHORIZATION: basic $b64"
+          if ($LASTEXITCODE -ne 0) { throw "git config failed" }
+          $sum = Get-ChildItem selftest-logs -Directory | Sort-Object Name | Select-Object -Last 1
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bundle_to_git.ps1 -WorkDir "$env:RUNNER_TEMP\intel-kb-bundle" -SelftestSummary "$($sum.FullName)\summary.md"
+          $code = $LASTEXITCODE
+          git config --global --unset-all "http.https://github.com/nate111111/intel-kb-bundle.git.extraheader"
+          exit $code
+
+      - name: Commit bundle-pins to windows-and-review (installs from inside mirrors)
+        if: success() && github.ref == 'refs/heads/windows-and-review' && (github.event.inputs.push_bundle == 'true' || contains(github.event.head_commit.message, '[push-bundle]'))
+        shell: powershell
+        run: |
+          if (-not (Test-Path bundle-pins)) { Write-Warning "No bundle-pins folder; nothing to commit."; exit 0 }
+          git add bundle-pins
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host "bundle-pins unchanged"; exit 0 }
+          git commit -q -m "bundle pins from the Windows build ${{ github.sha }}"
+          git push origin HEAD:windows-and-review
+          if ($LASTEXITCODE -ne 0) { Write-Warning "Could not push bundle-pins (branch moved?); download the bundle-pins artifact instead." }
+          exit 0
+
+      - name: Upload bundle-pins (for installs from inside mirrors)
+        if: success() && (github.event.inputs.push_bundle == 'true' || contains(github.event.head_commit.message, '[push-bundle]'))
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-pins
+          path: bundle-pins/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-logs
+          path: |
+            selftest-logs/
+            offline/security/
+            offline/model-check.json
+            offline/versions.txt
+          if-no-files-found: warn
+          retention-days: 14

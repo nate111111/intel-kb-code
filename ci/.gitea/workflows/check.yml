@@ -1,0 +1,69 @@
+# intel-kb change gate for Gitea / Forgejo Actions (offline). docs/CI_INSIDE.md, "Gitea / Forgejo".
+# Copy this folder to the repo root as .gitea/workflows/check.yml (Forgejo also reads .forgejo/workflows/).
+# Runs scripts/check_change on every pull request and nightly.
+#
+# Runner: act_runner (Gitea) or forgejo-runner on the Windows PC that has the intel-kb venv, in "host"
+# mode (no containers), registered with the label "intelkb-windows:host". Set on that PC (not secret):
+#   setx INTELKB_PYTHON "C:\intel-kb\.venv\Scripts\python.exe"
+#   setx INTELKB_CHECK_SETTINGS "C:\intel-kb\config\settings.toml"   (optional: turns on the eval gate)
+# then restart the runner.
+#
+# Offline: "uses:" actions are fetched from DEFAULT_ACTIONS_URL, which is github.com unless changed.
+# This workflow uses NO actions: it checks out with plain git and leaves check-results\ in the
+# runner's work folder. If Nate mirrors actions/checkout and actions/upload-artifact into the inside
+# server (server setting [actions] DEFAULT_ACTIONS_URL = self; ask Nate first), the commented
+# steps at the end publish the results as a downloadable artifact.
+name: change check
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 17 * * *"      # 17:30 UTC = 19:30 in Israel (winter); outside the KB's 01:00-06:00 window
+
+jobs:
+  check:
+    runs-on: intelkb-windows
+    timeout-minutes: 180
+    steps:
+      - name: Check out (plain git, no actions needed)
+        shell: powershell
+        env:
+          GIT_TOKEN: ${{ github.token }}     # the job's own short-lived token, provided by the server
+        run: |
+          $url = "${{ github.server_url }}/${{ github.repository }}.git"
+          $auth = "AUTHORIZATION: basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:GIT_TOKEN"))
+          if (-not (Test-Path .git)) { git init -q . ; if ($LASTEXITCODE -ne 0) { exit 1 } }
+          git -c "http.extraheader=$auth" fetch -q --depth 20 $url "${{ github.sha }}"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git checkout -q --force FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git clean -q -fdx -e check-results/
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Change check (nightly = -Full)
+        shell: powershell
+        run: |
+          $mode = @()
+          if ("${{ github.event_name }}" -eq "schedule") { $mode = @("-Full") }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check_change.ps1 @mode
+          exit $LASTEXITCODE
+
+      - name: Show summary
+        if: always()
+        shell: powershell
+        run: |
+          $s = Get-ChildItem check-results -Directory | Sort-Object Name | Select-Object -Last 1
+          if ($s) { Get-Content (Join-Path $s.FullName "summary.md") }
+
+      # With actions mirrored inside (see top), publish the results as an artifact:
+      # - uses: actions/upload-artifact@v3     # Gitea supports v3; newer Forgejo also v4
+      #   if: always()
+      #   with:
+      #     name: check-results
+      #     path: check-results/
+      #     retention-days: 30
+
+  # Linux runner instead: label "intelkb-linux:host", INTELKB_PYTHON or offline/wheels-linux there.
+  # Replace runs-on above with intelkb-linux, the shells with bash, and the check step with:
+  #   bash ci/linux_check.sh standard     (full for the schedule)

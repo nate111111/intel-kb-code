@@ -1,0 +1,15 @@
+# Wikidata: cities in Israel and the Middle East with at least {{MIN_POP}} people, and every capital of a
+# sovereign state. Labels and other names in he/ar/fa/en. List "wikidata_cities". Data licence: CC0.
+# {{REGION}} is filled in by fetch_alias_lists.py (--region; default: Israel and the Middle East).
+SELECT DISTINCT ?item ?label WHERE {
+  {
+    VALUES ?country { {{REGION}} }
+    VALUES ?t { wd:Q515 wd:Q1549591 wd:Q1637706 wd:Q200250 wd:Q5119 wd:Q3957 }
+    ?item wdt:P31 ?t ; wdt:P17 ?country ; wdt:P1082 ?pop .
+    FILTER(?pop >= {{MIN_POP}})
+  } UNION {
+    ?state wdt:P31 wd:Q3624078 ; wdt:P36 ?item .
+  }
+  { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+  FILTER(LANG(?label) IN ("he", "ar", "fa", "en"))
+}

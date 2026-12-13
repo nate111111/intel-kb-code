@@ -1,0 +1,69 @@
+# intel-kb change gate for Azure DevOps Server (on-premises, offline). docs/CI_INSIDE.md, "Azure DevOps".
+# Pipelines > New pipeline > Azure Repos Git > Existing YAML file > /ci/azure-pipelines.yml.
+# Pull requests: Azure Repos ignores "pr:" below; add this pipeline as a Build validation in the
+# branch policy of main (Repos > Branches > main > Branch policies; that is a server setting: ask Nate).
+#
+# Agent: a self-hosted agent on the Windows PC that has the intel-kb venv, in an agent pool named
+# "intel-kb". Pipeline variables (Edit > Variables, not secret) or system environment variables there:
+#   INTELKB_PYTHON          C:\intel-kb\.venv\Scripts\python.exe
+#   INTELKB_CHECK_SETTINGS  C:\intel-kb\config\settings.toml   (optional: turns on the eval gate)
+# Uses only tasks built into the server (PowerShell, PublishTestResults, PublishBuildArtifacts).
+
+trigger: none
+pr:
+  branches:
+    include: [main]
+
+schedules:
+  - cron: "30 17 * * *"          # UTC; 19:30 in Israel (winter), outside the KB's 01:00-06:00 window
+    displayName: nightly full check
+    branches:
+      include: [main]
+    always: true
+
+parameters:
+  - name: pool
+    displayName: Agent pool
+    type: string
+    default: intel-kb
+  - name: onLinux
+    displayName: The pool's agent runs Linux (then name a Linux pool above, e.g. intel-kb-linux)
+    type: boolean
+    default: false
+
+jobs:
+  - job: check
+    timeoutInMinutes: 180
+    pool:
+      name: ${{ parameters.pool }}
+    steps:
+      - checkout: self
+        clean: true
+        fetchDepth: 20
+
+      - ${{ if not(parameters.onLinux) }}:
+        - powershell: |
+            $mode = @()
+            if ("$(Build.Reason)" -eq "Schedule") { $mode = @("-Full") }
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check_change.ps1 @mode
+            exit $LASTEXITCODE
+          displayName: Change check (nightly = -Full)
+
+      - ${{ if parameters.onLinux }}:
+        - bash: |
+            if [ "$(Build.Reason)" = "Schedule" ]; then MODE=full; else MODE=standard; fi
+            bash ci/linux_check.sh "$MODE"
+          displayName: Change check on Linux (nightly = full)
+
+      - task: PublishTestResults@2
+        condition: always()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: check-results/**/junit.xml
+          testRunTitle: intel-kb change check
+
+      - task: PublishBuildArtifacts@1
+        condition: always()
+        inputs:
+          PathtoPublish: check-results
+          ArtifactName: check-results

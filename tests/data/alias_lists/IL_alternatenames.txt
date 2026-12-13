@@ -1,0 +1,11 @@
+1	281184	he	ירושלים	1				
+2	281184	ar	القدس	1				
+3	281184	fa	اورشلیم					
+4	281184	en	Jerusalem	1				
+5	281184	link	https://en.wikipedia.org/wiki/Jerusalem					
+6	281184	en	J-town			1		
+7	293397	iw	תל אביב-יפו					
+8	293397	ar	تل أبيب					
+9	294117	he	כפר זעיר					
+10	294801	he	מחוז חיפה					
+11	293397	de	Tel Aviv-Jaffa					

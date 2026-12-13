@@ -1,0 +1,50 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+# Subset of DCMI Metadata Terms (https://www.dublincore.org/specifications/dublin-core/dcmi-terms/). Describes source documents.
+<http://purl.org/dc/terms/> a owl:Ontology ; rdfs:label "Dublin Core Terms subset" ; owl:versionInfo "intelkb-vocab-1" .
+dcterms:title a owl:DatatypeProperty ; rdfs:label "title" ;
+    rdfs:comment "The name given to the document." .
+dcterms:creator a owl:ObjectProperty ; rdfs:label "creator" ;
+    rdfs:comment "Who wrote or produced the document." .
+dcterms:publisher a owl:ObjectProperty ; rdfs:label "publisher" ;
+    rdfs:comment "Who issued the document." .
+dcterms:created a owl:DatatypeProperty ; rdfs:label "created" ; rdfs:range xsd:date ;
+    rdfs:comment "When the document was created." .
+dcterms:issued a owl:DatatypeProperty ; rdfs:label "issued" ; rdfs:range xsd:date ;
+    rdfs:comment "When the document was formally issued." .
+dcterms:modified a owl:DatatypeProperty ; rdfs:label "modified" ; rdfs:range xsd:date ;
+    rdfs:comment "When the document was last changed." .
+dcterms:language a owl:DatatypeProperty ; rdfs:label "language" ;
+    rdfs:comment "The language of the document (ISO code)." .
+dcterms:identifier a owl:DatatypeProperty ; rdfs:label "identifier" ;
+    rdfs:comment "An identifier of the document, e.g. an item number." .
+dcterms:source a owl:ObjectProperty ; rdfs:label "source" ;
+    rdfs:comment "A resource this document was derived from." .
+dcterms:references a owl:ObjectProperty ; rdfs:label "references" ;
+    rdfs:comment "Another resource this document cites or refers to." .
+dcterms:isReplacedBy a owl:ObjectProperty ; rdfs:label "is replaced by" ;
+    rdfs:comment "The resource or term that replaces this one (used for deprecated ontology terms)." .
+dcterms:replaces a owl:ObjectProperty ; rdfs:label "replaces" ;
+    rdfs:comment "The resource this one replaces." .
+dcterms:subject a owl:ObjectProperty ; rdfs:label "subject" ;
+    rdfs:comment "A topic of the document." .
+dcterms:type a owl:ObjectProperty ; rdfs:label "type" ;
+    rdfs:comment "The kind of document, e.g. report or message." .
+dcterms:coverage a owl:ObjectProperty ; rdfs:label "coverage" ;
+    rdfs:comment "The place or period the document is about." .
+dcterms:temporal a owl:ObjectProperty ; rdfs:label "temporal coverage" ;
+    rdfs:comment "The period the document is about." .
+dcterms:spatial a owl:ObjectProperty ; rdfs:label "spatial coverage" ;
+    rdfs:comment "The place the document is about." .
+dcterms:rightsHolder a owl:ObjectProperty ; rdfs:label "rights holder" ;
+    rdfs:comment "Who owns or controls the document." .
+dcterms:accessRights a owl:DatatypeProperty ; rdfs:label "access rights" ;
+    rdfs:comment "Who may see it (classification or handling label)." .
+dcterms:description a owl:DatatypeProperty ; rdfs:label "description" ;
+    rdfs:comment "An account of the resource: a short factual description." .
+dcterms:isPartOf a owl:ObjectProperty ; rdfs:label "is part of" ;
+    rdfs:comment "A related resource in which this one is physically or logically included." .
+dcterms:hasPart a owl:ObjectProperty ; owl:inverseOf dcterms:isPartOf ; rdfs:label "has part" ;
+    rdfs:comment "A related resource included in this one." .

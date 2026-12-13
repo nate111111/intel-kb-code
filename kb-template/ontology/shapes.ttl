@@ -1,0 +1,21 @@
+@prefix : <https://intel-kb.local/ontology#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# SHACL rules the exported verified layer must pass (`intelkb check --shacl`).
+# Discovery may propose more; keep them few and meaningful.
+
+:NamedShape a sh:NodeShape ;
+    sh:targetClass :Organization, :Person, :System, :Project, :Product, :Location, :Process, :Risk, :Event, :Document, :Topic ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:datatype xsd:string ] .
+
+:SystemShape a sh:NodeShape ;
+    sh:targetClass :System ;
+    sh:property [ sh:path :owned_by ; sh:maxCount 1 ; sh:class :Organization ;
+                  sh:message "A system has at most one owner (dispute it instead)." ] ;
+    sh:property [ sh:path :depends_on ; sh:class :System ] .
+
+:PersonShape a sh:NodeShape ;
+    sh:targetClass :Person ;
+    sh:property [ sh:path :works_for ; sh:class :Organization ] .

@@ -1,0 +1,74 @@
+# Probability language (docs/TRADECRAFT.md#probability). One controlled vocabulary for every
+# judgement the AI or a person writes in a finding or page.
+#
+# active: phia (UK Professional Head of Intelligence Assessment yardstick, default)
+#         icd203 (US ICD 203, seven bands)
+#         or the name of your own block under `vocabularies:`
+# [tradecraft] vocabulary in settings.toml overrides `active` when set.
+#
+# Two separate things, never mixed in one sentence:
+#   LIKELIHOOD  how probable the event is (the bands below)
+#   CONFIDENCE  how sound the evidence and reasoning are (high / medium / low, with a rationale)
+active: phia
+
+vocabularies:
+  phia:
+    label: "PHIA probability yardstick (UK, 2019 revision)"
+    gaps_allowed: true       # PHIA leaves deliberate gaps between bands (e.g. 20-25%); never invent a band for them
+    bands:
+      - {term: "remote chance",        min: 0,  max: 5,   he: ["סיכוי קלוש"]}
+      - {term: "highly unlikely",      min: 10, max: 20,  he: ["מאוד לא סביר", "בסבירות נמוכה מאוד"]}
+      - {term: "unlikely",             min: 25, max: 35,  he: ["לא סביר"]}
+      - {term: "realistic possibility", min: 40, max: 50, he: ["אפשרות ממשית"]}
+      - {term: "likely",               min: 55, max: 75,  he: ["סביר", "סביר להניח"], aliases: ["probably", "probable"]}
+      - {term: "highly likely",        min: 80, max: 90,  he: ["סביר מאוד", "בסבירות גבוהה"]}
+      - {term: "almost certain",       min: 95, max: 100, he: ["כמעט ודאי"]}
+  icd203:
+    label: "ICD 203 (US Intelligence Community, 2015)"
+    gaps_allowed: false
+    bands:
+      - {term: "almost no chance",  min: 1,  max: 5,  he: ["כמעט אין סיכוי"], aliases: ["remote"]}
+      - {term: "very unlikely",     min: 5,  max: 20, he: ["מאוד לא סביר"], aliases: ["highly improbable"]}
+      - {term: "unlikely",          min: 20, max: 45, he: ["לא סביר"], aliases: ["improbable", "probably not"]}
+      - {term: "roughly even chance", min: 45, max: 55, he: ["סיכוי שווה בערך"], aliases: ["roughly even odds"]}
+      - {term: "likely",            min: 55, max: 80, he: ["סביר"], aliases: ["probable", "probably"]}
+      - {term: "very likely",       min: 80, max: 95, he: ["סביר מאוד"], aliases: ["highly probable"]}
+      - {term: "almost certain",    min: 95, max: 99, he: ["כמעט ודאי"], aliases: ["nearly certain"]}
+  # my_unit:
+  #   label: "Our own scale"
+  #   bands:
+  #     - {term: "low", min: 0, max: 30, he: ["נמוך"]}
+  #     - {term: "medium", min: 30, max: 70, he: ["בינוני"]}
+  #     - {term: "high", min: 70, max: 100, he: ["גבוה"]}
+
+confidence:
+  levels:
+    high:   {he: "ביטחון גבוה",   meaning: "good-quality information from several independent sources; little room for doubt"}
+    medium: {he: "ביטחון בינוני", meaning: "credible sources but not enough corroboration, or more than one reasonable reading"}
+    low:    {he: "ביטחון נמוך",   meaning: "scant, questionable or fragmentary information; significant concerns"}
+  rationale_required: true   # a finding with a confidence level must say why
+
+# Vague hedges the linter flags (they hide how likely the writer thinks something is). Regex, any language.
+vague_hedges:
+  en: ['\bmay\b', '\bmight\b', '\bcould\b', '\bpossibly\b', '\bperhaps\b', '\bit is possible\b', '\bsuggests?\b',
+       '\bappears? to\b', '\bseems? to\b', '\bpotentially\b']
+  he: ['ייתכן', 'יתכן', 'אולי', 'עשוי', 'עשויה', 'עשויים', 'עלול', 'עלולה', 'נראה כי', 'ככל הנראה']
+  ar: ['ربما', 'قد ', 'من الممكن']
+
+# Words that mark a confidence statement; a sentence with one of these AND a likelihood term is flagged
+# ("we have high confidence it is likely" mixes the two scales).
+confidence_markers:
+  en: ['\bconfiden(ce|t)\b']
+  he: ['ביטחון', 'בטחון']
+
+# A confidence statement needs a reason in the same sentence: one of these words (regex, any language).
+rationale_markers:
+  en: ['\bbecause\b', '\bsince\b', '\bgiven\b', '\bbased on\b', '\bdue to\b', '\bas\b', ':', ' - ']
+  he: ['כי', 'מכיוון', 'בגלל', 'על סמך', 'לאור', 'בשל']
+  ar: ['لأن', 'بسبب', 'بناء على']
+
+# Findings: what the linter adds or checks (docs/TRADECRAFT.md#findings)
+findings:
+  source_summary: true       # add a "Sources" statement: how many originators, their grades, gaps
+  change_log: true           # keep a "Changes" list when a finding is revised
+  require_confidence: false  # true: a finding without a confidence level is a lint error

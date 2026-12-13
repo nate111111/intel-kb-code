@@ -1,0 +1,31 @@
+# System card for our KB (intelkb). Retrieval by intelkb's fused search; answers written by the bench's
+# shared answer model (bench.yaml `llm`), so it is compared on the same footing as the baselines.
+
+name: intelkb
+owner: "Nate"
+approach: "verified facts KB: snapshots + cards + facts (quote-checked, reviewed) + topic wiki; fused BM25/vector search"
+versions: {system: "intel-kb-offline (fill in git commit)"}
+models:
+  ingest: "fill in: [llm] model in config\\settings.toml"
+  answer: "bench llm (same as baselines)"
+  embedding: "paraphrase-multilingual-MiniLM-L12-v2 (local)"
+corpus_hash: ""                      # after ingesting exactly the bench data folder
+same_pc: true
+hardware: {machine: "KB-PC", cpu: "i5", ram_gb: 16, gpu: "none", os: "Windows"}
+ingest:
+  procedure: "sources.yaml -> the bench data folder; scripts\\run_nightly_now.ps1; review merge requests"
+  time_min: null                     # from data\<kb>\index\runs\*.json or `intelkb stats`
+  peak_ram_mb: null
+  llm_calls: null
+  review_minutes: null               # people's review time on the merge requests
+setup_effort: "install.ps1 + settings.toml"
+known_limits: "Answers depend on what was reviewed; unreviewed facts are labelled as candidates."
+
+adapter: intelkb
+options:
+  mode: direct                       # direct (imports intelkb; run bench with intelkb's .venv python) | mcp
+  settings: "..\\config\\settings.toml"   # direct mode; relative to where you start bench
+  kb: main
+  top_k: 10
+  # mode: mcp
+  # url: http://localhost:8765/mcp

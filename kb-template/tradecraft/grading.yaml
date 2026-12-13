@@ -1,0 +1,126 @@
+# Source grading (docs/TRADECRAFT.md#grading). Edit freely; changes go through a merge request.
+#
+# A scheme has any number of dimensions. Each dimension grades either the SOURCE (who/what reported it,
+# stored in sources/<id>/source.yaml under `grading:`) or the INFORMATION (each fact, stored on the fact).
+# Dimensions are graded separately: a reliable source can pass on unlikely information and the reverse.
+#
+# To change criteria: edit the `criteria` text of a grade (the AI grader and the review page show it).
+# To add a scheme: copy `admiralty`, rename it, change the grades, then set `active:` to its name.
+# To add a dimension: add a block under `dimensions:` with applies_to, scale, required.
+active: admiralty
+
+schemes:
+  admiralty:
+    label: "NATO / Admiralty system (AJP-2.1, STANAG 2511)"
+    dimensions:
+      reliability:
+        applies_to: source            # source | fact
+        label: "Source reliability"
+        required: false               # true: a source without this grade is listed in the digest
+        unknown: F                    # grade used when there is no basis to judge
+        scale:
+          - code: A
+            label: "Completely reliable"
+            criteria: "No doubt about authenticity, trustworthiness or competence; a history of complete reliability."
+          - code: B
+            label: "Usually reliable"
+            criteria: "Minor doubt about authenticity, trustworthiness or competence; a history of valid information most of the time."
+          - code: C
+            label: "Fairly reliable"
+            criteria: "Doubt about authenticity, trustworthiness or competence, but has provided valid information in the past."
+          - code: D
+            label: "Not usually reliable"
+            criteria: "Significant doubt about authenticity, trustworthiness or competence, but has provided valid information in the past."
+          - code: E
+            label: "Unreliable"
+            criteria: "Lacking in authenticity, trustworthiness and competence; a history of invalid information."
+          - code: F
+            label: "Reliability cannot be judged"
+            criteria: "No basis exists for evaluating the reliability of the source (new or untested). F is not a negative grade."
+      credibility:
+        applies_to: fact
+        label: "Information credibility"
+        required: false
+        unknown: "6"
+        scale:
+          - code: "1"
+            label: "Confirmed by other sources"
+            criteria: "Confirmed by other independent sources; logical in itself; consistent with other information on the subject."
+          - code: "2"
+            label: "Probably true"
+            criteria: "Not confirmed; logical in itself; consistent with other information on the subject."
+          - code: "3"
+            label: "Possibly true"
+            criteria: "Not confirmed; reasonably logical in itself; agrees with some other information on the subject."
+          - code: "4"
+            label: "Doubtful"
+            criteria: "Not confirmed; possible but not logical; no other information on the subject."
+          - code: "5"
+            label: "Improbable"
+            criteria: "Not confirmed; not logical in itself; contradicted by other information on the subject."
+          - code: "6"
+            label: "Truth cannot be judged"
+            criteria: "No basis exists for evaluating the validity of the information."
+
+  # A simpler two-dimension example you can switch to (active: simple) or delete.
+  simple:
+    label: "Simple three-level scheme (example)"
+    dimensions:
+      trust:
+        applies_to: source
+        label: "Source trust"
+        required: false
+        unknown: unknown
+        scale:
+          - {code: high, label: "High", criteria: "Proven track record, direct access."}
+          - {code: medium, label: "Medium", criteria: "Some track record or indirect access."}
+          - {code: low, label: "Low", criteria: "Poor track record or unknown access."}
+          - {code: unknown, label: "Unknown", criteria: "No basis to judge."}
+      credibility:
+        applies_to: fact
+        label: "Information credibility"
+        required: false
+        unknown: unknown
+        scale:
+          - {code: confirmed, label: "Confirmed", criteria: "Two or more independent originators."}
+          - {code: plausible, label: "Plausible", criteria: "One originator, consistent with what we know."}
+          - {code: doubtful, label: "Doubtful", criteria: "Contradicted or illogical."}
+          - {code: unknown, label: "Unknown", criteria: "No basis to judge."}
+
+# Extra descriptive fields kept with each source's grading. required: true lists sources missing it.
+# `choices` limits the values; leave it out for free text.
+source_fields:
+  originator:   {label: "Originator (who first reported it)", required: false}
+  access:       {label: "Access", required: false,
+                 choices: [direct, indirect, sub-source, open-source, unknown],
+                 help: "direct = saw it or was there; indirect = heard it from someone who was; sub-source = a chain"}
+  source_class: {label: "Source class", required: false, choices: [item, synthesis],
+                 help: "item = an original report; synthesis = a report built on other reports. Filled from source classification"}
+  motivation:   {label: "Motivation / bias note", required: false}
+  handling:     {label: "Handling caveat", required: false}
+  rationale:    {label: "Rationale for the grades", required: true}
+
+# Extra fields on each fact.
+fact_fields:
+  credibility:    {label: "Information credibility (graded per fact)", required: false}
+  info_type:      {label: "Information or assumption", required: false, choices: [information, assumption],
+                   default: information}
+  deception_risk: {label: "Deception-risk note", required: false}
+
+# How the code suggests a fact's credibility when nobody graded it (shown as `credibility_suggested`,
+# never overwriting a person's grade). Rules are tried in order; the first match wins.
+#   min_independent: at least this many independent originators (corroboration.yaml)
+#   status: one of the fact statuses
+#   circular: true when circular reporting was detected
+derive_fact_credibility:
+  - {when: {status: disputed}, grade: "5"}
+  - {when: {circular: true}, grade: "3"}
+  - {when: {min_independent: 2}, grade: "1"}
+  - {when: {min_independent: 1}, grade: "3"}
+  - {when: {}, grade: "6"}
+
+# AI grading proposals (job "grade_source"): the AI suggests, a person confirms by merging.
+ai:
+  propose: true            # also [tradecraft] ai_grading in settings.toml (both must be on)
+  head_chars: 4000         # how much of the document the grader reads
+  max_per_night: 20

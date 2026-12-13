@@ -1,0 +1,79 @@
+@prefix : <https://intel-kb.local/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix gn: <https://www.geonames.org/ontology#> .
+
+# STARTER ONTOLOGY. Discovery replaces this with types and relations found in your data.
+# Every class and property has an rdfs:comment: the LLM reads these during extraction.
+# Single-valued properties are owl:FunctionalProperty: two different values = a dispute.
+
+# Versioning (docs/ONTOLOGY_GUIDE.md): semantic version MAJOR.MINOR.PATCH. A changed meaning gets a new
+# term; the old one gets owl:deprecated true and dcterms:isReplacedBy <new term>. Never delete a term.
+# Every fact records the version it was extracted under (ontology_version).
+# Standard layer (ontology/vocab/*.ttl): classes here specialise W3C ORG, FOAF/schema.org, SKOS, Dublin Core
+# terms. Discovery may only specialise them; organisation terms go to ontology/vocab/local.ttl.
+# :fromQuestion links a term to the competency questions (ontology/competency_questions.yaml) it serves.
+: a owl:Ontology ; owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://intel-kb.local/ontology/0.1.0> ;
+    owl:imports <http://www.w3.org/ns/org>, <http://www.w3.org/ns/prov>, <http://www.w3.org/2004/02/skos/core>,
+        <https://intel-kb.local/vocab/people_places>, <http://purl.org/dc/terms/>, <https://intel-kb.local/local> .
+
+:fromQuestion a owl:AnnotationProperty ;
+    rdfs:comment "Id of a competency question this term is needed for (CQ1, CQ2 ...)." .
+
+:Organization a owl:Class ; rdfs:subClassOf org:Organization ; rdfs:comment "A company, unit, team, agency or other organised group." .
+:Person a owl:Class ; rdfs:subClassOf foaf:Person ; rdfs:comment "A named individual." .
+:System a owl:Class ; rdfs:subClassOf schema:SoftwareApplication ; rdfs:comment "An IT system, application, platform or service." .
+:Project a owl:Class ; rdfs:comment "A time-bound initiative or programme with a goal." .
+:Product a owl:Class ; rdfs:subClassOf schema:Product ; rdfs:comment "Something offered to customers or users." .
+:Location a owl:Class ; rdfs:subClassOf schema:Place, gn:Feature ; rdfs:comment "A country, city, site or building." .
+:Process a owl:Class ; rdfs:comment "A recurring business or technical procedure." .
+:Risk a owl:Class ; rdfs:comment "A named risk, threat, vulnerability or issue." .
+:Event a owl:Class ; rdfs:subClassOf schema:Event ; rdfs:comment "Something that happened or will happen at a point in time." .
+:Document a owl:Class ; rdfs:subClassOf schema:CreativeWork ; rdfs:comment "A report, plan, policy, decision or other written record." .
+:Topic a owl:Class ; rdfs:subClassOf skos:Concept ; rdfs:comment "A subject area used to organise the topic wiki." .
+
+:owned_by a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain :System ; rdfs:range :Organization ;
+    rdfs:comment "The organisation accountable for it." .
+:part_of a owl:ObjectProperty ; rdfs:subPropertyOf dcterms:isPartOf ;
+    rdfs:comment "Is a component, sub-unit or sub-project of." .
+:depends_on a owl:ObjectProperty ;
+    rdfs:domain :System ; rdfs:range :System ;
+    rdfs:comment "Needs the other system to work." .
+:works_for a owl:ObjectProperty ; rdfs:subPropertyOf org:memberOf ;
+    rdfs:domain :Person ; rdfs:range :Organization ;
+    rdfs:comment "Is employed by or works in." .
+:responsible_for a owl:ObjectProperty ;
+    rdfs:comment "A person or organisation responsible for a system, project, process or risk." .
+:located_in a owl:ObjectProperty ; rdfs:subPropertyOf schema:location ;
+    rdfs:range :Location ;
+    rdfs:comment "Is physically or legally located in." .
+:affects a owl:ObjectProperty ;
+    rdfs:domain :Risk ;
+    rdfs:comment "A risk or event that affects something." .
+:about a owl:ObjectProperty ; rdfs:subPropertyOf dcterms:subject ;
+    rdfs:comment "Is about, concerns, or belongs to a topic." .
+:related_to a owl:ObjectProperty ;
+    rdfs:comment "Fallback only when no more specific property fits." .
+
+:status a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Current lifecycle status, e.g. planned, active, retired." .
+:start_date a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:subPropertyOf schema:startDate ;
+    rdfs:range xsd:date ; rdfs:comment "When it started or takes effect." .
+:end_date a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:subPropertyOf schema:endDate ;
+    rdfs:range xsd:date ; rdfs:comment "When it ended or will end." .
+:role a owl:DatatypeProperty ; rdfs:subPropertyOf schema:jobTitle ;
+    rdfs:domain :Person ; rdfs:range xsd:string ; rdfs:comment "Job title or role." .
+:amount a owl:DatatypeProperty ;
+    rdfs:range xsd:string ; rdfs:comment "A quantity with its unit, e.g. '4.2 MEUR' or '120 users'." .
+:description a owl:DatatypeProperty ; rdfs:subPropertyOf dcterms:description ;
+    rdfs:range xsd:string ; rdfs:comment "A one-sentence factual description." .

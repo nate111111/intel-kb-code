@@ -1,0 +1,68 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix wdt: <http://www.wikidata.org/prop/direct/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+# Wikidata property ids (https://www.wikidata.org/, CC0) as OPTIONAL mappings only (closed network: no lookups).
+# Map a KB property to one with:  :works_for skos:closeMatch wdt:P108 .
+<https://intel-kb.local/vocab/wikidata> a owl:Ontology ; rdfs:label "Wikidata property ids (mappings)" ; owl:versionInfo "intelkb-vocab-1" .
+wdt:P31 a owl:AnnotationProperty ; rdfs:label "instance of" ;
+    rdfs:comment "Wikidata P31: what class the item is an instance of" .
+wdt:P279 a owl:AnnotationProperty ; rdfs:label "subclass of" ;
+    rdfs:comment "Wikidata P279: a broader class" .
+wdt:P108 a owl:AnnotationProperty ; rdfs:label "employer" ;
+    rdfs:comment "Wikidata P108: organisation a person works for" .
+wdt:P39 a owl:AnnotationProperty ; rdfs:label "position held" ;
+    rdfs:comment "Wikidata P39: post a person holds or held" .
+wdt:P749 a owl:AnnotationProperty ; rdfs:label "parent organization" ;
+    rdfs:comment "Wikidata P749: organisation that owns or controls this one" .
+wdt:P355 a owl:AnnotationProperty ; rdfs:label "subsidiary" ;
+    rdfs:comment "Wikidata P355: organisation owned by this one" .
+wdt:P361 a owl:AnnotationProperty ; rdfs:label "part of" ;
+    rdfs:comment "Wikidata P361: larger whole this is part of" .
+wdt:P527 a owl:AnnotationProperty ; rdfs:label "has part" ;
+    rdfs:comment "Wikidata P527: component of this" .
+wdt:P463 a owl:AnnotationProperty ; rdfs:label "member of" ;
+    rdfs:comment "Wikidata P463: organisation the item is a member of" .
+wdt:P488 a owl:AnnotationProperty ; rdfs:label "chairperson" ;
+    rdfs:comment "Wikidata P488: leader of the organisation" .
+wdt:P159 a owl:AnnotationProperty ; rdfs:label "headquarters location" ;
+    rdfs:comment "Wikidata P159: city of the headquarters" .
+wdt:P17 a owl:AnnotationProperty ; rdfs:label "country" ;
+    rdfs:comment "Wikidata P17: country the item is in" .
+wdt:P131 a owl:AnnotationProperty ; rdfs:label "located in" ;
+    rdfs:comment "Wikidata P131: administrative area the item is in" .
+wdt:P625 a owl:AnnotationProperty ; rdfs:label "coordinate location" ;
+    rdfs:comment "Wikidata P625: coordinates" .
+wdt:P1448 a owl:AnnotationProperty ; rdfs:label "official name" ;
+    rdfs:comment "Wikidata P1448: official name" .
+wdt:P742 a owl:AnnotationProperty ; rdfs:label "pseudonym" ;
+    rdfs:comment "Wikidata P742: alias used by a person" .
+wdt:P1813 a owl:AnnotationProperty ; rdfs:label "short name" ;
+    rdfs:comment "Wikidata P1813: acronym or short name" .
+wdt:P571 a owl:AnnotationProperty ; rdfs:label "inception" ;
+    rdfs:comment "Wikidata P571: when it was founded or created" .
+wdt:P576 a owl:AnnotationProperty ; rdfs:label "dissolved" ;
+    rdfs:comment "Wikidata P576: when it ended" .
+wdt:P580 a owl:AnnotationProperty ; rdfs:label "start time" ;
+    rdfs:comment "Wikidata P580: start of a period" .
+wdt:P582 a owl:AnnotationProperty ; rdfs:label "end time" ;
+    rdfs:comment "Wikidata P582: end of a period" .
+wdt:P585 a owl:AnnotationProperty ; rdfs:label "point in time" ;
+    rdfs:comment "Wikidata P585: date of an event" .
+wdt:P569 a owl:AnnotationProperty ; rdfs:label "date of birth" ;
+    rdfs:comment "Wikidata P569: birth date" .
+wdt:P27 a owl:AnnotationProperty ; rdfs:label "country of citizenship" ;
+    rdfs:comment "Wikidata P27: nationality" .
+wdt:P106 a owl:AnnotationProperty ; rdfs:label "occupation" ;
+    rdfs:comment "Wikidata P106: occupation" .
+wdt:P127 a owl:AnnotationProperty ; rdfs:label "owned by" ;
+    rdfs:comment "Wikidata P127: owner" .
+wdt:P176 a owl:AnnotationProperty ; rdfs:label "manufacturer" ;
+    rdfs:comment "Wikidata P176: maker of a product" .
+wdt:P1056 a owl:AnnotationProperty ; rdfs:label "product or material produced" ;
+    rdfs:comment "Wikidata P1056: what it produces" .
+wdt:P710 a owl:AnnotationProperty ; rdfs:label "participant" ;
+    rdfs:comment "Wikidata P710: who took part in an event" .
+wdt:P276 a owl:AnnotationProperty ; rdfs:label "location" ;
+    rdfs:comment "Wikidata P276: where something is or happened" .

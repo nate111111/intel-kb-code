@@ -1,0 +1,4 @@
+# Data format of this knowledge base (docs/DATA_FORMAT.md). Changed only by `intelkb migrate`.
+format: 1
+created_by: intelkb 0.1.0
+history: []

@@ -1,0 +1,28 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+# Subset of W3C OWL-Time (https://www.w3.org/TR/owl-time/): instants and intervals for "when" facts.
+<http://www.w3.org/2006/time> a owl:Ontology ; rdfs:label "OWL-Time subset" ; owl:versionInfo "intelkb-vocab-1" .
+time:TemporalEntity a owl:Class ; rdfs:label "Temporal entity" ;
+    rdfs:comment "A point or stretch of time." .
+time:Instant a owl:Class ; rdfs:label "Instant" ; rdfs:subClassOf time:TemporalEntity ;
+    rdfs:comment "A point in time, e.g. a date." .
+time:Interval a owl:Class ; rdfs:label "Interval" ; rdfs:subClassOf time:TemporalEntity ;
+    rdfs:comment "A period of time with a start and an end." .
+time:hasBeginning a owl:ObjectProperty ; rdfs:label "has beginning" ; rdfs:range time:Instant ;
+    rdfs:comment "The instant when the period begins." .
+time:hasEnd a owl:ObjectProperty ; rdfs:label "has end" ; rdfs:range time:Instant ;
+    rdfs:comment "The instant when the period ends." .
+time:inXSDDate a owl:DatatypeProperty ; rdfs:label "in XSD date" ; rdfs:domain time:Instant ; rdfs:range xsd:date ;
+    rdfs:comment "The date of an instant." .
+time:inXSDDateTime a owl:DatatypeProperty ; rdfs:label "in XSD date-time" ; rdfs:domain time:Instant ; rdfs:range xsd:dateTime ;
+    rdfs:comment "The date and time of an instant." .
+time:before a owl:ObjectProperty ; rdfs:label "before" ;
+    rdfs:comment "Happens before the other temporal entity." .
+time:after a owl:ObjectProperty ; rdfs:label "after" ;
+    rdfs:comment "Happens after the other temporal entity." .
+time:intervalDuring a owl:ObjectProperty ; rdfs:label "interval during" ; rdfs:domain time:Interval ; rdfs:range time:Interval ;
+    rdfs:comment "The period lies within the other period." .
+time:hasTime a owl:ObjectProperty ; rdfs:label "has time" ; rdfs:range time:TemporalEntity ;
+    rdfs:comment "The time of something, e.g. an event." .

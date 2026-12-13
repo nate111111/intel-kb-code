@@ -1,0 +1,8 @@
+# What the nightly ingestion agent reads for this KB.
+folders:
+  # - path: "D:/Shares/Architecture"         # Windows paths with forward slashes work
+  #   include: ["*.docx", "*.pptx", "*.pdf", "*.xlsx", "*.md"]
+  #   exclude: ["~$*", "*.tmp"]
+  #   recursive: true
+confluence_spaces:
+  # - ARCH

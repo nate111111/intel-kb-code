@@ -1,0 +1,14 @@
+build_date   2026-12-06T15:28:32
+built_on     Microsoft Windows NT 10.0.26100.0
+git_commit   628f05e (git describe; -dirty = local changes)
+code_sha256  7a965c3b3d293d90 (hash of intelkb\*.py)
+python       3.12.10 (installer, 64-bit); wheels for cp312 win_amd64
+wheels       159 (hash-locked in requirements.lock)
+mingit       2.56.1.2 (MinGit-2.56.1.2-64-bit.zip)
+vc_redist    14.44.35211.0
+devdocs      30 packages, upstream docs for 28, python 3.12 docs, 32 MB (optional)
+model        bge-m3 (Xenova/bge-m3)
+model        docling (docling-project/docling-models)
+model        hhem (vectara/hallucination_evaluation_model)
+model        reranker (onnx-community/bge-reranker-v2-m3-ONNX)
+model        fastembed (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)

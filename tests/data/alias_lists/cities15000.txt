@@ -1,0 +1,3 @@
+281184	Jerusalem	Jerusalem	Al-Quds,Ierusalim,Yerushalayim,Ιερουσαλήμ,ירושלים,القدس,اورشلیم	31.76904	35.21633	P	PPLC	IL		06				801000		786	Asia/Jerusalem	2023-01-01
+112931	Tehran	Tehran	Teheran,Tehrān,طهران,تهران,טהרן	35.69439	51.42151	P	PPLC	IR		26				7153309		1190	Asia/Tehran	2023-01-01
+293397	Tel Aviv	Tel Aviv	תל אביב	32.08088	34.78057	P	PPL	IL		05				432892		15	Asia/Jerusalem	2023-01-01

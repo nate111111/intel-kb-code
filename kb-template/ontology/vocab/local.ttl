@@ -1,0 +1,30 @@
+@prefix local: <https://intel-kb.local/local#> .
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# LOCAL VOCABULARY: your organisation's own terms that no standard vocabulary covers
+# (item types, unit kinds, report categories, internal codes, local place names).
+# Rules (docs/ONTOLOGY_GUIDE.md):
+# - Prefer a standard term (the other files in this folder). Add a local term only when none fits,
+#   and make it rdfs:subClassOf / rdfs:subPropertyOf / skos:broader a standard term where one is close.
+# - Every term needs rdfs:label (several languages welcome: "..."@he, "..."@en) and a one-sentence rdfs:comment.
+# - The AI may propose terms (discovery report, ontology/candidate_properties.yaml); a person approves them
+#   through a merge request (review kind `ontology`, always a person).
+# - Never delete a term: add owl:deprecated true and dcterms:isReplacedBy <new term>.
+# - Bump owl:versionInfo below when you change this file; note it in ../CHANGELOG.md.
+<https://intel-kb.local/local> a owl:Ontology ; rdfs:label "Local vocabulary" ; owl:versionInfo "0.1.0" .
+
+# Internal code lists go into this scheme (or one scheme per list).
+local:codes a skos:ConceptScheme ; skos:prefLabel "Local codes"@en ;
+    rdfs:comment "Organisation-specific code lists: item types, report categories, unit kinds." .
+
+# Examples (remove the leading '#' to use):
+# local:IntelItem a owl:Class ; rdfs:label "Intel item"@en, "ידיעה"@he ;
+#     rdfs:comment "A raw reporting item with its own number, from which synthesis documents are written." .
+# local:Branch a owl:Class ; rdfs:subClassOf org:OrganizationalUnit ; rdfs:label "Branch"@en ;
+#     rdfs:comment "A unit at the level our organisation calls a branch." .
+# local:cat-tech a skos:Concept ; skos:inScheme local:codes ; skos:notation "T" ;
+#     skos:prefLabel "Technical report"@en ; rdfs:comment "A report about systems and equipment." .

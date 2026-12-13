@@ -1,0 +1,20 @@
+@prefix dcmitype: <http://purl.org/dc/dcmitype/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# DCMI Type Vocabulary (https://www.dublincore.org/specifications/dublin-core/dcmi-type-vocabulary/), CC BY 4.0.
+# The kind of a source, for dcterms:type on sources and cards. Comments paraphrased.
+<http://purl.org/dc/dcmitype/> a owl:Ontology ; rdfs:label "DCMI Type Vocabulary" ; owl:versionInfo "intelkb-vocab-1" .
+
+dcmitype:Text a owl:Class ; rdfs:label "Text" ; rdfs:comment "A resource made mainly of words for reading: report, letter, article, minutes." .
+dcmitype:Image a owl:Class ; rdfs:label "Image" ; rdfs:comment "A visual representation other than text." .
+dcmitype:StillImage a owl:Class ; rdfs:subClassOf dcmitype:Image ; rdfs:label "Still image" ; rdfs:comment "A static image: photograph, scan, map image, diagram." .
+dcmitype:MovingImage a owl:Class ; rdfs:subClassOf dcmitype:Image ; rdfs:label "Moving image" ; rdfs:comment "A video or animation." .
+dcmitype:Sound a owl:Class ; rdfs:label "Sound" ; rdfs:comment "A resource meant to be heard: recording, intercept audio, podcast." .
+dcmitype:Dataset a owl:Class ; rdfs:label "Dataset" ; rdfs:comment "Data in a defined structure: spreadsheet, table, database extract." .
+dcmitype:Collection a owl:Class ; rdfs:label "Collection" ; rdfs:comment "A group of resources described as one: a folder, a file series, a Confluence space." .
+dcmitype:Event a owl:Class ; rdfs:label "Event" ; rdfs:comment "A non-persistent, time-based occurrence: a meeting, an exercise, a conference." .
+dcmitype:Software a owl:Class ; rdfs:label "Software" ; rdfs:comment "A computer program in source or compiled form." .
+dcmitype:Service a owl:Class ; rdfs:label "Service" ; rdfs:comment "A system that provides one or more functions." .
+dcmitype:InteractiveResource a owl:Class ; rdfs:label "Interactive resource" ; rdfs:comment "A resource that needs user interaction: web form, application." .
+dcmitype:PhysicalObject a owl:Class ; rdfs:label "Physical object" ; rdfs:comment "A thing that is not digital: equipment, a paper original." .

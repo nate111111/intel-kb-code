@@ -1,0 +1,12 @@
+# Your own fields (docs/TRADECRAFT.md#custom-fields). Add as many as you like; no code change needed.
+#
+# on: source | fact | finding
+# type: text | choice | number | date | bool
+# required: true lists items missing it in the digest (it never blocks a write)
+# ai: true asks the AI grader / extractor to propose a value (people confirm in review)
+# help: shown to the AI and in the review page
+fields: []
+#  - {name: collection_method, on: source, type: choice, choices: [humint, sigint, osint, imint], required: false, ai: true,
+#     help: "How the information was collected"}
+#  - {name: priority, on: fact, type: choice, choices: [p1, p2, p3], required: false}
+#  - {name: requirement_id, on: finding, type: text, required: false, help: "Collection requirement this answers"}

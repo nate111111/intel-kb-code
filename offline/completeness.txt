@@ -1,0 +1,32 @@
+RESULT: PASS
+OK       Python packages (wheels): 499.4 MB (159 files)
+OK       hash lock: 15.3 kB
+OK       pins for scanners: 3.0 kB
+OK       model manifest: 11.3 kB
+OK       model files as in the manifest: 2.9 GB
+OK       BGE-M3 embeddings (int8 ONNX): 542.1 MB
+OK       BGE-M3 sparse head: 3.4 kB
+OK       re-ranker (bge-reranker-v2-m3 int8): 544.3 MB
+OK       claim checker HHEM: 418.2 MB
+OK       HHEM tokenizer (flan-t5-base): 2.3 MB
+OK       Docling layout and table models: 668.7 MB (47 files)
+OK       fastembed fallback model: 721.4 MB
+OK       Python installer: 25.7 MB
+OK       Visual C++ runtime: 24.4 MB
+OK       WinSW (optional Windows service): 17.4 MB
+OK       MinGit (only for a KB PC without Git): 50.2 MB
+OK       standard name lists (alias tables): 1.1 MB (9 lists)
+OK       osv-scanner (offline scan): 56.7 MB
+OK       osv PyPI database: 73.5 MB (2 files)
+OK       SBOM: 79.5 kB
+OK       pip-audit report: 61 B
+OK       bundle manifest and versions: 880 B
+OK       versions.txt: 786 B
+OK       code: docs (docs/INSIDE_CHECKLIST.md)
+OK       code: install script (scripts/install.ps1)
+OK       code: bundle unpack script (scripts/bundle_from_git.ps1)
+OK       code: self-test (makes its own sample documents) (tests/windows_selftest.py)
+OK       code: test data for the tests (tests/data)
+OK       code: KB repo template (kb-template)
+OK       code: settings example (config/settings.example.toml)
+Bundle size: 3.6 GB

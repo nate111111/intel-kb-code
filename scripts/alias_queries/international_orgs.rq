@@ -1,0 +1,9 @@
+# Wikidata: international organisations (and direct subclasses) that have a Hebrew, Arabic or Persian
+# name, so the list stays relevant and small. Labels and other names in he/ar/fa/en.
+# List "wikidata_international_orgs". Data licence: CC0.
+SELECT DISTINCT ?item ?label WHERE {
+  ?item wdt:P31/wdt:P279? wd:Q484652 .
+  FILTER EXISTS { ?item rdfs:label ?l0 . FILTER(LANG(?l0) IN ("he", "ar", "fa")) }
+  { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+  FILTER(LANG(?label) IN ("he", "ar", "fa", "en"))
+}

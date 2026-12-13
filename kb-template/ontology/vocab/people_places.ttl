@@ -1,0 +1,28 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# FOAF (http://xmlns.com/foaf/spec/) and schema.org (https://schema.org/) terms for people, places, events, systems.
+<https://intel-kb.local/vocab/people_places> a owl:Ontology ; rdfs:label "FOAF / schema.org subset" ; owl:versionInfo "intelkb-vocab-1" .
+
+foaf:Person a owl:Class ; rdfs:subClassOf foaf:Agent ; rdfs:label "Person" ; rdfs:comment "A person, alive or dead, real or with a known pseudonym." .
+foaf:name a owl:DatatypeProperty ; rdfs:label "name" ; rdfs:comment "A name of the thing." .
+schema:alternateName a owl:DatatypeProperty ; rdfs:label "alternate name" ; rdfs:comment "Another name: alias, nickname, kunya, nom de guerre." .
+schema:birthDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "birth date" ; rdfs:domain foaf:Person ; rdfs:range xsd:date ; rdfs:comment "Date of birth." .
+schema:nationality a owl:ObjectProperty ; rdfs:label "nationality" ; rdfs:domain foaf:Person ; rdfs:comment "A country the person is a national of." .
+schema:jobTitle a owl:DatatypeProperty ; rdfs:label "job title" ; rdfs:domain foaf:Person ; rdfs:comment "Job title, when no org:Post is modelled." .
+schema:Place a owl:Class ; rdfs:label "Place" ; rdfs:comment "A place: country, city, site, building, area." .
+schema:Event a owl:Class ; rdfs:label "Event" ; rdfs:comment "Something that happens at a time and place." .
+schema:startDate a owl:DatatypeProperty ; rdfs:label "start date" ; rdfs:comment "When it starts or started." .
+schema:endDate a owl:DatatypeProperty ; rdfs:label "end date" ; rdfs:comment "When it ends or ended." .
+schema:location a owl:ObjectProperty ; rdfs:label "location" ; rdfs:range schema:Place ; rdfs:comment "Where it is or happens." .
+schema:SoftwareApplication a owl:Class ; rdfs:label "Software application" ; rdfs:comment "A software system or application." .
+schema:Product a owl:Class ; rdfs:label "Product" ; rdfs:comment "A product or piece of equipment, including models and versions." .
+schema:model a owl:DatatypeProperty ; rdfs:label "model" ; rdfs:domain schema:Product ; rdfs:comment "The model or version designator; different designators are different things." .
+foaf:Agent a owl:Class ; rdfs:label "Agent" ; rdfs:comment "A thing that does things: a person, organisation or software agent." .
+foaf:Organization a owl:Class ; rdfs:subClassOf foaf:Agent ; rdfs:label "Organization" ; rdfs:comment "An organisation (FOAF view; W3C ORG has the detail)." .
+foaf:Group a owl:Class ; rdfs:subClassOf foaf:Agent ; rdfs:label "Group" ; rdfs:comment "A group of agents, formal or informal." .
+foaf:member a owl:ObjectProperty ; rdfs:label "member" ; rdfs:domain foaf:Group ; rdfs:range foaf:Agent ; rdfs:comment "An agent that belongs to the group." .
+foaf:nick a owl:DatatypeProperty ; rdfs:label "nickname" ; rdfs:comment "A short informal name." .

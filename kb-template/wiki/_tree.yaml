@@ -1,0 +1,13 @@
+# Topic tree for the wiki. Discovery proposes one (discovery/proposed_tree.yaml); a person approves it here.
+# Each topic: id (file name), title, parent (id or null), and how to pick its facts:
+#   entities: explicit entity ids; types: all entities of these ontology classes; keywords: name matches.
+topics: []
+#  - id: payments
+#    title: Payments
+#    parent: null
+#    types: [System]
+#    keywords: [payment, PayGW]
+#  - id: payments-gateway
+#    title: Payments Gateway
+#    parent: payments
+#    entities: [sys/payments-gateway]

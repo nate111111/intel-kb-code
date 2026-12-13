@@ -1,0 +1,7 @@
+{
+ "BAAI/bge-m3": "5617a9f61b028005a4858fdac845db406aefb181",
+ "Xenova/bge-m3": "4de13258303883538bd53b696b452bf8099f0858",
+ "google/flan-t5-base": "7bcac572ce56db69c1ea7c8af255c5d7c9672fc2",
+ "onnx-community/bge-reranker-v2-m3-ONNX": "6f5ff65298512715a1e669753bc754d2bc8f367b",
+ "vectara/hallucination_evaluation_model": "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8"
+}

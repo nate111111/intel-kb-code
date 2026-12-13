@@ -1,0 +1,44 @@
+# Pilot questions. Copy to eval/questions.yaml (not committed) and write about 60 real research questions
+# ([eval] plan: single_fact 10, multi_hop 10, synthesis 8, numbers 8, change 8, contradiction 6, unanswerable 10).
+# See docs/PILOT_MEASUREMENT.md. Fields:
+#   q                 the question, as an agent or analyst would ask it
+#   type              single_fact | multi_hop | synthesis | numbers | change | contradiction | unanswerable
+#   expect_any        ids a good result must contain: entity id, fact id, source id or citation key
+#   expect_text       exact text a returned passage must contain (use when you don't know the ids yet)
+#   reference_answer  short correct answer, used by `intelkb eval --answers` to grade correctness
+#   answerable        false when the KB should NOT have an answer (tests that agents say so)
+
+- q: Who owns the payments gateway?
+  type: single_fact
+  expect_any: [sys/payments-gateway]
+  expect_text: ["owned by Finance IT"]
+  reference_answer: Finance IT owns the Payments Gateway.
+
+- q: Which team owns the systems that the payments gateway depends on?
+  type: multi_hop
+  expect_any: [sys/core-banking]
+  reference_answer: Core Banking, which the gateway depends on, is owned by Finance IT.
+
+- q: What do the architecture reviews say about single points of failure?
+  type: synthesis
+  expect_text: ["single point of failure"]
+  reference_answer: Both 2025 and 2026 reviews name Core Banking as the main single point of failure.
+
+- q: What is the gateway's yearly transaction limit?
+  type: numbers
+  expect_text: ["transactions per year"]
+  reference_answer: 40 million transactions per year.
+
+- q: Who owned Core Banking before the 2026 reorganisation, and who owns it now?
+  type: change
+  expect_text: ["Treasury", "Finance IT"]
+  reference_answer: Treasury until 2026, Finance IT since.
+
+- q: What is the cafeteria menu for Friday?
+  type: unanswerable
+  answerable: false
+
+- q: What do the sources say about the gateway's yearly transaction limit, and do they agree?
+  type: contradiction
+  expect_text: ["transactions per year"]
+  reference_answer: The 2026 spec says 40 million, the 2025 review says 30 million; the sources disagree.

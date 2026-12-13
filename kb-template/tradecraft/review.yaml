@@ -1,0 +1,18 @@
+# Owners and review-by dates (docs/TRADECRAFT.md#owners).
+#
+# An owner is the person who re-checks a fact, page or topic when its review-by date passes.
+# When it passes, the nightly run opens a re-check merge request and the fact lapses to
+# needs_recheck (recheck_reason: review_by) until the owner merges it (= confirms it is still true).
+
+# Who owns what. First match wins. match keys: entity_type, property, entity (id), page (path prefix), topic.
+owners:
+  default: ""                    # e.g. "nate"; empty = no owner (the digest lists unowned expiries)
+  rules: []
+  #  - {match: {entity_type: person}, owner: "nate"}
+  #  - {match: {property: location}, owner: "dana", review_after_days: 90}
+  #  - {match: {page: "wiki/topics/"}, owner: "nate"}
+
+# Turn the lapse on or off here ([tradecraft] lapse_review_by in settings.toml must also be on).
+lapse: true
+# At most this many facts per re-check merge request.
+max_per_mr: 50

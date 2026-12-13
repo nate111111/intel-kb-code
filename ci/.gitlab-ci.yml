@@ -1,0 +1,61 @@
+# intel-kb change gate for GitLab (self-managed, offline). docs/CI_INSIDE.md, "GitLab".
+# Copy this file to the repo root as .gitlab-ci.yml (in a merge request).
+# Runs scripts/check_change on every merge request and on a nightly schedule
+# (CI/CD > Schedules > New schedule, e.g. 19:30 every day, outside the KB's 01:00-06:00 window).
+#
+# Runner: a GitLab Runner with the "shell" executor on the Windows PC that has the intel-kb venv
+# (installed from the bundle), registered with the tag "intelkb-windows". Set on the runner or as a
+# CI/CD variable (not secret, not in this file):
+#   INTELKB_PYTHON          C:\intel-kb\.venv\Scripts\python.exe
+#   INTELKB_CHECK_SETTINGS  C:\intel-kb\config\settings.toml   (optional: turns on the eval gate there)
+# No images are pulled and nothing is downloaded: the shell executor runs on the PC itself.
+
+stages: [check]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"          # "Run pipeline" by hand
+
+variables:
+  GIT_DEPTH: "20"
+  PYTHONUTF8: "1"
+
+check:windows:
+  stage: check
+  tags: [intelkb-windows]
+  timeout: 3h
+  rules:
+    - if: $CHECK_ON_LINUX == "1"
+      when: never
+    - when: on_success
+  script:
+    # Nightly (schedule): -Full adds the end-to-end self-test. Merge requests: the standard check.
+    - $mode = @(); if ($env:CI_PIPELINE_SOURCE -eq "schedule") { $mode = @("-Full") }
+    - powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check_change.ps1 @mode
+    - if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths: [check-results/]
+    reports:
+      junit: check-results/*/junit.xml
+
+# Linux runner instead (shell executor, tag "intelkb-linux"): set the CI/CD variable CHECK_ON_LINUX = 1.
+# Needs INTELKB_PYTHON, or Linux wheels in offline/wheels-linux (INTELKB_WHEELS); see ci/linux_check.sh.
+check:linux:
+  stage: check
+  tags: [intelkb-linux]
+  timeout: 3h
+  rules:
+    - if: $CHECK_ON_LINUX == "1"
+  script:
+    - if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then MODE=full; else MODE=standard; fi
+    - bash ci/linux_check.sh "$MODE"
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths: [check-results/]
+    reports:
+      junit: check-results/*/junit.xml

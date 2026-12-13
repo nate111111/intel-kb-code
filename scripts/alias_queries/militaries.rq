@@ -1,0 +1,9 @@
+# Wikidata: armed forces and military branches of the countries in {{REGION}} (where Wikidata has them).
+# Labels and other names in he/ar/fa/en. List "wikidata_militaries". Data licence: CC0.
+SELECT DISTINCT ?item ?label WHERE {
+  VALUES ?country { {{REGION}} }
+  VALUES ?t { wd:Q8473 wd:Q781132 }          # armed forces; military branch (army, navy, air force are subclasses)
+  ?item wdt:P31/wdt:P279? ?t ; wdt:P17 ?country .
+  { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+  FILTER(LANG(?label) IN ("he", "ar", "fa", "en"))
+}

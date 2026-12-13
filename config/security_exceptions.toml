@@ -1,0 +1,13 @@
+# Known vulnerabilities accepted for the bundle, with the reason. The build's pip-audit table marks these
+# "accepted"; anything not listed shows as OPEN. Review each entry by its review_by date.
+#
+# Format (one block per advisory):
+#   [[exception]]
+#   id = "PYSEC-2026-0000"
+#   package = "name"
+#   reason = "why it does not apply to intel-kb"
+#   review_by = "YYYY-MM-DD"
+#
+# 2026-12-05: the nine transformers 4.57.6 advisories were removed from this list. Nate chose to move
+# to transformers 5.x (5.24.1 pinned; pip-audit reports no known vulnerabilities for it). HHEM is
+# loaded with transformers' own T5 classes instead of its remote code, which fails on 5.x.

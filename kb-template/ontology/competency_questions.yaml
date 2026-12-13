@@ -1,0 +1,39 @@
+# Competency questions: what this knowledge base must be able to answer (research C1).
+#
+# The AI drafts them from your documents (`intelkb questions-draft`); a person only approves:
+# the draft arrives as a merge request; delete or edit what you do not want, then merge.
+# Merging is the approval (approved_by: pending-review becomes the merger's name in Git history).
+#
+# Discovery models the ontology one approved question at a time; every class and property
+# must serve at least one question (core.ttl :fromQuestion). `intelkb ontology-test` turns each
+# question into a yes/no test: the ontology still has every term in `needs` (and, once there
+# is data, the KB has facts for it). Keep 15-40 questions.
+#
+# status: approved | starter (shipped with the starter ontology; replace them) | retired
+format: 1
+questions:
+  - id: CQ1
+    question: Which organisation owns a given system?
+    status: starter
+    needs: {classes: [System, Organization], properties: [owned_by]}
+    drafted_by: intelkb starter
+  - id: CQ2
+    question: Which systems does a given system depend on?
+    status: starter
+    needs: {classes: [System], properties: [depends_on]}
+    drafted_by: intelkb starter
+  - id: CQ3
+    question: Who works for a given organisation, and in what role?
+    status: starter
+    needs: {classes: [Person, Organization], properties: [works_for, role]}
+    drafted_by: intelkb starter
+  - id: CQ4
+    question: Where is a given organisation, site or event located?
+    status: starter
+    needs: {classes: [Location], properties: [located_in]}
+    drafted_by: intelkb starter
+  - id: CQ5
+    question: Which risks affect a given system or project, and who is responsible for them?
+    status: starter
+    needs: {classes: [Risk], properties: [affects, responsible_for]}
+    drafted_by: intelkb starter

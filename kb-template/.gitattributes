@@ -1,0 +1,2 @@
+# Keep KB files byte-exact on every OS: quotes and hashes depend on it.
+* -text

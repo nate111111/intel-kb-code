@@ -1,0 +1,21 @@
+{
+    "build_date":  "2026-12-06T15:28:32",
+    "built_on":  "Microsoft Windows NT 10.0.26100.0",
+    "git_commit":  "628f05e",
+    "code_sha256":  "7a965c3b3d293d90",
+    "python":  "3.12.10",
+    "wheel_tag":  "cp312 win_amd64",
+    "wheels":  159,
+    "mingit":  "MinGit-2.56.1.2-64-bit.zip",
+    "vc_redist":  "14.44.35211.0",
+    "models":  [
+                   "bge-m3 (Xenova/bge-m3)",
+                   "docling (docling-project/docling-models)",
+                   "hhem (vectara/hallucination_evaluation_model)",
+                   "reranker (onnx-community/bge-reranker-v2-m3-ONNX)",
+                   "fastembed (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)"
+               ],
+    "devdocs":  "30 packages, upstream docs for 28, python 3.12 docs, 32 MB",
+    "lock":  "requirements.lock",
+    "sbom":  "security/sbom.cdx.json"
+}

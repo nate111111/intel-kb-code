@@ -1,0 +1,43 @@
+# bench config. Paths are relative to this file. See bench/README.md.
+
+corpus: corpus/corpus.json        # made by: python -m bench corpus <data folder> --out corpus
+questions: questions.yaml         # written from the raw documents before anyone looks at system output
+plan: comparison                  # comparison (150-250, >= 25 per type) | pilot (about 60) | {lookup: 10, ...} | none
+min_per_type: 25                  # for plan: comparison
+heldout_share: 0.3                # bench freeze holds out this share of each type (heldout: true in a question wins)
+repeats: 1                        # 3-5: ask everything several times to see run-to-run variation (bench variation)
+blind: true                       # judge never sees system names or citation styles; keep true
+results_dir: results
+seed: 42                          # fixes the blind shuffling and the bootstrap
+k: 10                             # retrieval cut-off for hit@k
+fuzzy_threshold: 95               # 0-100: how close a quote must be to count as found ("nearly")
+baselines: true                   # also run baseline-no-retrieval and baseline-chunk-rag
+full_context_baseline: auto       # auto: also paste the whole data into the prompt, if it fits | on | off
+# full_context_chars: 100000      # prompt budget for that baseline (default: llm.max_context_chars)
+
+# Answer writer for the baselines and for intelkb (same model for every system that lets you choose).
+# provider: fake = no model, deterministic (dry runs only).
+llm:
+  provider: openai_compatible
+  base_url: http://llm.internal/v1
+  model: qwen3-8b
+  api_key_env: BENCH_LLM_KEY
+  temperature: 0
+  max_context_chars: 24000
+
+# Judge for correctness, claims and support. It never sees system names. Any model tier works; use the
+# strongest you have (e.g. one tier below GLM 5.3 Flash). Short forms:
+#   judge: rules                          token-overlap rules, no model (coarse; dry runs)
+#   judge: llm:http://llm.internal/v1     any OpenAI-compatible endpoint (add model/api_key_env in the long form)
+#   judge: agent                          a Claude-led agent (with GLM 5.3 Flash or any model) grades job files;
+#                                         see bench/AGENT_JUDGE.md
+judge:
+  mode: llm                       # rules | llm | agent
+  base_url: http://llm.internal/v1
+  model: qwen3-8b
+  api_key_env: BENCH_LLM_KEY
+  max_claims: 8                   # claims checked per answer
+
+systems:
+  - cards/intelkb.yaml
+  - cards/friend-example.yaml

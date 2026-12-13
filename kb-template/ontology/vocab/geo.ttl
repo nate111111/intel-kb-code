@@ -1,0 +1,18 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+# W3C Basic Geo (WGS84) vocabulary (https://www.w3.org/2003/01/geo/). Coordinates of places.
+<http://www.w3.org/2003/01/geo/wgs84_pos> a owl:Ontology ; rdfs:label "W3C Basic Geo" ; owl:versionInfo "intelkb-vocab-1" .
+geo:SpatialThing a owl:Class ; rdfs:label "Spatial thing" ;
+    rdfs:comment "Anything with a position or extent in space." .
+geo:Point a owl:Class ; rdfs:label "Point" ; rdfs:subClassOf geo:SpatialThing ;
+    rdfs:comment "A point with coordinates." .
+geo:lat a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "latitude" ; rdfs:domain geo:SpatialThing ; rdfs:range xsd:decimal ;
+    rdfs:comment "Latitude in decimal degrees (WGS84)." .
+geo:long a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "longitude" ; rdfs:domain geo:SpatialThing ; rdfs:range xsd:decimal ;
+    rdfs:comment "Longitude in decimal degrees (WGS84)." .
+geo:alt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "altitude" ; rdfs:domain geo:SpatialThing ; rdfs:range xsd:decimal ;
+    rdfs:comment "Altitude in metres (WGS84)." .
+geo:location a owl:ObjectProperty ; rdfs:label "location" ; rdfs:range geo:SpatialThing ;
+    rdfs:comment "The place where something is." .

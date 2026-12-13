@@ -1,0 +1,36 @@
+# Corroboration and circular reporting (docs/TRADECRAFT.md#corroboration).
+#
+# Two sources that both repeat the same original report are ONE originator, not two. The code follows
+# each piece of evidence back through synthesis -> item links (source classification, docs/CITATIONS.md)
+# to its ultimate originators and counts the independent ones.
+
+# A fact becomes "verified" only with at least this many independent originators; otherwise
+# "single_source". (Statuses a person sets by hand are never changed by this.)
+min_independent_originators: 2
+
+# What makes two sources the SAME originator. Each check can be turned off.
+checks:
+  shared_upstream_item: true     # both cite (or are) the same original item id
+  near_duplicate_quote: true     # the quotes are near-identical wording (copy-paste reporting)
+  kb_self_citation: true         # the source is one of our own outputs fed back in (a page, finding, digest)
+  after_internal_report: true    # the claim first appears in a source dated after our own finding said it
+
+near_duplicate:
+  shingle_words: 4               # word n-gram size
+  threshold: 0.8                 # Jaccard similarity of shingles above which two quotes count as one
+  min_words: 12                  # shorter quotes are never compared: short plain statements
+                                 # ("X is owned by Y.") are worded the same by independent writers
+
+# Our own output fed back in: any source file inside the KB workspace ([workspace] root, where the KB
+# repos live) counts as ours. These markers add more: text in a source's title, path or URL
+# (case-insensitive, \ read as /). Keep them specific: "/wiki/" alone would match Confluence URLs.
+kb_output_markers:
+  - "/repo/findings/"
+  - "/repo/wiki/"
+  - "/repo/digests/"
+  - "morning digest:"
+
+# What to do when circular reporting is found:
+#   flag       show it in the digest and in the merge request only
+#   downgrade  also count the sources as one originator (status may drop to single_source)
+on_circular: downgrade           # [tradecraft] downgrade_on_circular = false forces "flag"

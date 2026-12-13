@@ -1,0 +1,5 @@
+281184	Jerusalem	Jerusalem	Al-Quds,Ierusalim,Yerushalayim,ירושלים,القدس	31.76904	35.21633	P	PPLC	IL		06				801000		786	Asia/Jerusalem	2023-01-01
+293397	Tel Aviv	Tel Aviv	Tel Aviv-Yafo,תל אביב,تل أبيب	32.08088	34.78057	P	PPL	IL		05				432892		15	Asia/Jerusalem	2023-01-01
+294117	Kfar Tiny	Kfar Tiny		32.0	35.0	P	PPL	IL		05				1200		15	Asia/Jerusalem	2023-01-01
+294801	Haifa District	Haifa District	Mehoz Hefa,מחוז חיפה	32.66	35.1	A	ADM1	IL		04				0		0	Asia/Jerusalem	2023-01-01
+295000	Mount Something	Mount Something		32.0	35.0	T	MT	IL						0		500	Asia/Jerusalem	2023-01-01

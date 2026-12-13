@@ -1,0 +1,8 @@
+# Wikidata: countries and sovereign states, labels and other names in Hebrew, Arabic, Persian, English.
+# Used by scripts/fetch_alias_lists.py (list "wikidata_countries"). Licence of the data: CC0.
+SELECT DISTINCT ?item ?label WHERE {
+  VALUES ?class { wd:Q6256 wd:Q3624078 }
+  ?item wdt:P31 ?class .
+  { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+  FILTER(LANG(?label) IN ("he", "ar", "fa", "en"))
+}

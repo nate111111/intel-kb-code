@@ -1,0 +1,16 @@
+{
+ "hhem": {
+  "ok": true,
+  "supported": 0.765,
+  "negated": 0.012,
+  "impl": "native",
+  "error": null,
+  "seconds": 21.2,
+  "transformers": "5.24.1"
+ },
+ "docling": {
+  "ok": true,
+  "error": null,
+  "seconds": 8.0
+ }
+}

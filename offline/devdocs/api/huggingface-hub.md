@@ -1,0 +1,276 @@
+# huggingface-hub 1.33.0: API reference for intelkb
+
+- Package: `huggingface-hub` version **1.33.0** (installed in the build venv; the bundle locks the same version)
+- Import as: `huggingface_hub`
+- Licence: Apache-2.0
+- Summary: Client library to download and publish models, datasets and other repos on the huggingface.co hub
+- Homepage: https://github.com/huggingface/huggingface_hub
+
+Generated offline from the installed package by scripts/build_devdocs.py. Only the names intelkb uses
+are documented in full; the upstream docs for this version are in `../upstream/huggingface-hub/` if they could be fetched.
+
+## Used by intelkb
+
+| Name | Used at |
+| --- | --- |
+| (none found by the scan) | |
+
+## Names intelkb uses
+
+(none)
+
+## Modules intelkb imports from: public names
+
+### `huggingface_hub`
+
+- `ASYNC_CLIENT_FACTORY_T(*args, **kwargs)` (function)
+- `Agent` (class): Implementation of a Simple Agent, which is a simple while loop built right on top of an [`MCPClient`].
+- `AsyncInferenceClient` (class): Initialize a new Inference Client.
+- `AudioClassificationInput` (class): Inputs for Audio Classification inference
+- `AudioClassificationOutputElement` (class): Outputs for Audio Classification inference
+- `AudioClassificationOutputTransform(*args, **kwargs)` (function)
+- `AudioClassificationParameters` (class): Additional inference parameters for Audio Classification
+- `AudioToAudioInput` (class): Inputs for Audio to Audio inference
+- `AudioToAudioOutputElement` (class): Outputs of inference for the Audio To Audio task A generated audio file with its label.
+- `AutomaticSpeechRecognitionEarlyStoppingEnum(*args, **kwargs)` (function)
+- `AutomaticSpeechRecognitionGenerationParameters` (class): Parametrization of the text generation process
+- `AutomaticSpeechRecognitionInput` (class): Inputs for Automatic Speech Recognition inference
+- `AutomaticSpeechRecognitionOutput` (class): Outputs of inference for the Automatic Speech Recognition task
+- `AutomaticSpeechRecognitionOutputChunk` (class): AutomaticSpeechRecognitionOutputChunk(text: str, timestamp: list[float])
+- `AutomaticSpeechRecognitionParameters` (class): Additional inference parameters for Automatic Speech Recognition
+- `BucketFile` (class): Contains information about a file in a bucket on the Hub. This object is returned by [`list_bucket_tree`].
+- `BucketFileMetadata` (class): Data structure containing information about a file in a bucket.
+- `BucketFolder` (class): Contains information about a directory in a bucket on the Hub. This object is returned by [`list_bucket_tree`].
+- `BucketInfo` (class): Contains information about a bucket on the Hub. This object is returned by [`bucket_info`] and [`list_buckets`].
+- `BucketUrl` (class): Describes a bucket URL on the Hub.
+- `CLIENT_FACTORY_T(*args, **kwargs)` (function)
+- `CONFIG_NAME` (str)
+- `CacheNotFound` (class): Exception thrown when the Huggingface cache is not found.
+- `CachedFileInfo` (class): Frozen data structure holding information about a single cached file.
+- `CachedIncompleteFileInfo` (class): Frozen data structure holding information about a single incomplete download.
+- `CachedRepoInfo` (class): Frozen data structure holding information about a cached repository.
+- `CachedRevisionInfo` (class): Frozen data structure holding information about a revision.
+- `CardData` (class): Structure containing metadata from a RepoCard.
+- `ChatCompletionInput` (class): Chat Completion Input. Auto-generated from TGI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tgi-import.ts.
+- `ChatCompletionInputFunctionDefinition` (class): ChatCompletionInputFunctionDefinition(name: str, parameters: Any, description: str | None = None)
+- `ChatCompletionInputFunctionName` (class): ChatCompletionInputFunctionName(name: str)
+- `ChatCompletionInputGrammarType(*args, **kwargs)` (function)
+- `ChatCompletionInputJSONSchema` (class): ChatCompletionInputJSONSchema(name: str, description: str | None = None, schema: dict[str, object] | None = None, strict: bool | None = None)
+- `ChatCompletionInputMessage` (class): ChatCompletionInputMessage(role: str, content: list[huggingface_hub.inference._generated.types.chat_completion.ChatCompletionInputMessageChunk] | str | None = None, name: str | None = None, tool_calls
+- `ChatCompletionInputMessageChunk` (class): ChatCompletionInputMessageChunk(type: 'ChatCompletionInputMessageChunkType', image_url: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionInputURL | None = None, text: str | Non
+- `ChatCompletionInputMessageChunkType(*args, **kwargs)` (function)
+- `ChatCompletionInputResponseFormatJSONObject` (class): ChatCompletionInputResponseFormatJSONObject(type: Literal['json_object'])
+- `ChatCompletionInputResponseFormatJSONSchema` (class): ChatCompletionInputResponseFormatJSONSchema(type: Literal['json_schema'], json_schema: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionInputJSONSchema)
+- `ChatCompletionInputResponseFormatText` (class): ChatCompletionInputResponseFormatText(type: Literal['text'])
+- `ChatCompletionInputStreamOptions` (class): ChatCompletionInputStreamOptions(include_usage: bool | None = None)
+- `ChatCompletionInputTool` (class): ChatCompletionInputTool(function: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionInputFunctionDefinition, type: str)
+- `ChatCompletionInputToolCall` (class): ChatCompletionInputToolCall(function: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionInputFunctionDefinition, id: str, type: str)
+- `ChatCompletionInputToolChoiceClass` (class): ChatCompletionInputToolChoiceClass(function: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionInputFunctionName)
+- `ChatCompletionInputToolChoiceEnum(*args, **kwargs)` (function)
+- `ChatCompletionInputURL` (class): ChatCompletionInputURL(url: str)
+- `ChatCompletionOutput` (class): Chat Completion Output. Auto-generated from TGI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tgi-import.ts.
+- `ChatCompletionOutputComplete` (class): ChatCompletionOutputComplete(finish_reason: str, index: int, message: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionOutputMessage, logprobs: huggingface_hub.inference._gener
+- `ChatCompletionOutputFunctionDefinition` (class): ChatCompletionOutputFunctionDefinition(arguments: str, name: str, description: str | None = None)
+- `ChatCompletionOutputLogprob` (class): ChatCompletionOutputLogprob(logprob: float, token: str, top_logprobs: list[huggingface_hub.inference._generated.types.chat_completion.ChatCompletionOutputTopLogprob])
+- `ChatCompletionOutputLogprobs` (class): ChatCompletionOutputLogprobs(content: list[huggingface_hub.inference._generated.types.chat_completion.ChatCompletionOutputLogprob])
+- `ChatCompletionOutputMessage` (class): ChatCompletionOutputMessage(role: str, content: str | None = None, reasoning: str | None = None, tool_call_id: str | None = None, tool_calls: list[huggingface_hub.inference._generated.types.chat_compl
+- `ChatCompletionOutputToolCall` (class): ChatCompletionOutputToolCall(function: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionOutputFunctionDefinition, id: str, type: str)
+- `ChatCompletionOutputTopLogprob` (class): ChatCompletionOutputTopLogprob(logprob: float, token: str)
+- `ChatCompletionOutputUsage` (class): ChatCompletionOutputUsage(completion_tokens: int, prompt_tokens: int, total_tokens: int)
+- `ChatCompletionStreamOutput` (class): Chat Completion Stream Output. Auto-generated from TGI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tgi-import.ts.
+- `ChatCompletionStreamOutputChoice` (class): ChatCompletionStreamOutputChoice(delta: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionStreamOutputDelta, index: int, finish_reason: str | None = None, logprobs: huggingface_
+- `ChatCompletionStreamOutputDelta` (class): ChatCompletionStreamOutputDelta(role: str, content: str | None = None, reasoning: str | None = None, tool_call_id: str | None = None, tool_calls: list[huggingface_hub.inference._generated.types.chat_c
+- `ChatCompletionStreamOutputDeltaToolCall` (class): ChatCompletionStreamOutputDeltaToolCall(function: huggingface_hub.inference._generated.types.chat_completion.ChatCompletionStreamOutputFunction, id: str, index: int, type: str)
+- `ChatCompletionStreamOutputFunction` (class): ChatCompletionStreamOutputFunction(arguments: str, name: str | None = None)
+- `ChatCompletionStreamOutputLogprob` (class): ChatCompletionStreamOutputLogprob(logprob: float, token: str, top_logprobs: list[huggingface_hub.inference._generated.types.chat_completion.ChatCompletionStreamOutputTopLogprob])
+- `ChatCompletionStreamOutputLogprobs` (class): ChatCompletionStreamOutputLogprobs(content: list[huggingface_hub.inference._generated.types.chat_completion.ChatCompletionStreamOutputLogprob])
+- `ChatCompletionStreamOutputTopLogprob` (class): ChatCompletionStreamOutputTopLogprob(logprob: float, token: str)
+- `ChatCompletionStreamOutputUsage` (class): ChatCompletionStreamOutputUsage(completion_tokens: int, prompt_tokens: int, total_tokens: int)
+- `Collection` (class): Contains information about a Collection on the Hub.
+- `CollectionItem` (class): Contains information about an item of a Collection (model, dataset, Space, paper, collection or bucket).
+- `CommitInfo` (class): Data structure containing information about a newly created commit.
+- `CommitOperation(*args, **kwargs)` (function)
+- `CommitOperationAdd` (class): Data structure holding necessary info to upload a file to a repository on the Hub.
+- `CommitOperationCopy` (class): Data structure holding necessary info to copy a file in a repository on the Hub.
+- `CommitOperationDelete` (class): Data structure holding necessary info to delete a file or a folder from a repository on the Hub.
+- `CommitScheduler` (class): Scheduler to upload a local folder to the Hub at regular intervals (e.g. push to hub every 5 minutes).
+- `CorruptedCacheException` (class): Exception for any unexpected structure in the Huggingface cache-system.
+- `DDUFEntry` (class): Object representing a file entry in a DDUF file.
+- `DatasetCard` (class)
+- `DatasetCardData` (class): Dataset Card Metadata that is used by Hugging Face Hub when included at the top of your README.md
+- `DatasetInfo` (class): Contains information about a dataset on the Hub. This object is returned by [`dataset_info`] and [`list_datasets`].
+- `DatasetLeaderboardEntry` (class): Contains information about a single entry in a dataset leaderboard on the Hub.
+- `DeleteCacheStrategy` (class): Frozen data structure holding the strategy to delete cached revisions or files.
+- `DepthEstimationInput` (class): Inputs for Depth Estimation inference
+- `DepthEstimationOutput` (class): Outputs of inference for the Depth Estimation task
+- `Discussion` (class): A Discussion or Pull Request on the Hub.
+- `DiscussionComment` (class): A comment in a Discussion / Pull Request.
+- `DiscussionCommit` (class): A commit in a Pull Request.
+- `DiscussionEvent` (class): An event in a Discussion or Pull Request.
+- `DiscussionStatusChange` (class): A change of status in a Discussion / Pull Request.
+- `DiscussionTitleChange` (class): A rename event in a Discussion / Pull Request.
+- `DiscussionWithDetails` (class): Subclass of [`Discussion`].
+- `DocumentQuestionAnsweringInput` (class): Inputs for Document Question Answering inference
+- `DocumentQuestionAnsweringInputData` (class): One (document, question) pair to answer
+- `DocumentQuestionAnsweringOutputElement` (class): Outputs of inference for the Document Question Answering task
+- `DocumentQuestionAnsweringParameters` (class): Additional inference parameters for Document Question Answering
+- `DryRunFileInfo` (class): Information returned when performing a dry run of a file download.
+- `EvalResult` (class): Flattened representation of individual evaluation results found in model-index of Model Cards.
+- `EvalResultEntry` (class): Evaluation result entry for the `.eval_results/*.yaml` format.
+- `FLAX_WEIGHTS_NAME` (str)
+- `FeatureExtractionInput` (class): Feature Extraction Input. Auto-generated from TEI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tei-import.ts.
+- `FeatureExtractionInputTruncationDirection(*args, **kwargs)` (function)
+- `FillMaskInput` (class): Inputs for Fill Mask inference
+- `FillMaskOutputElement` (class): Outputs of inference for the Fill Mask task
+- `FillMaskParameters` (class): Additional inference parameters for Fill Mask
+- `GitCommitInfo` (class): Contains information about a git commit for a repo on the Hub. Check out [`list_repo_commits`] for more details.
+- `GitRefInfo` (class): Contains information about a git reference for a repo on the Hub.
+- `GitRefs` (class): Contains information about all git references for a repo on the Hub.
+- `HFCacheInfo` (class): Frozen data structure holding information about the entire cache-system.
+- `HFSummaryWriter` (class): Wrapper around the tensorboard's `SummaryWriter` to push training logs to the Hub.
+- `HUGGINGFACE_CO_URL_HOME` (str)
+- `HUGGINGFACE_CO_URL_TEMPLATE` (str)
+- `HfApi` (class): Client to interact with the Hugging Face Hub via HTTP.
+- `HfFileMetadata` (class): Data structure containing information about a file versioned on the Hub.
+- `HfFileSystem` (class): Access a remote Hugging Face Hub repository as if were a local file system.
+- `HfFileSystemFile` (class): Convenient class to derive from to provide buffering
+- `HfFileSystemResolvedPath` (class): Top level Data structure containing information about a resolved Hugging Face file system path.
+- `HfFileSystemStreamFile` (class): Convenient class to derive from to provide buffering
+- `HfUri` (class): Parsed representation of a Hugging Face Hub URI ('hf://...').
+- `ImageClassificationInput` (class): Inputs for Image Classification inference
+- `ImageClassificationOutputElement` (class): Outputs of inference for the Image Classification task
+- `ImageClassificationOutputTransform(*args, **kwargs)` (function)
+- `ImageClassificationParameters` (class): Additional inference parameters for Image Classification
+- `ImageSegmentationInput` (class): Inputs for Image Segmentation inference
+- `ImageSegmentationOutputElement` (class): Outputs of inference for the Image Segmentation task A predicted mask / segment
+- `ImageSegmentationParameters` (class): Additional inference parameters for Image Segmentation
+- `ImageSegmentationSubtask(*args, **kwargs)` (function)
+- `ImageTextToImageInput` (class): Inputs for Image Text To Image inference. Either inputs (image) or prompt (in parameters) must be provided, or both.
+- `ImageTextToImageOutput` (class): Outputs of inference for the Image Text To Image task
+- `ImageTextToImageParameters` (class): Additional inference parameters for Image Text To Image
+- `ImageTextToImageTargetSize` (class): The size in pixels of the output image. This parameter is only supported by some providers and for specific models. It will be ignored when unsupported.
+- `ImageTextToVideoInput` (class): Inputs for Image Text To Video inference. Either inputs (image) or prompt (in parameters) must be provided, or both.
+- `ImageTextToVideoOutput` (class): Outputs of inference for the Image Text To Video task
+- `ImageTextToVideoParameters` (class): Additional inference parameters for Image Text To Video
+- `ImageTextToVideoTargetSize` (class): The size in pixel of the output video frames.
+- `ImageToImageInput` (class): Inputs for Image To Image inference
+- `ImageToImageOutput` (class): Outputs of inference for the Image To Image task
+- `ImageToImageParameters` (class): Additional inference parameters for Image To Image
+- `ImageToImageTargetSize` (class): The size in pixels of the output image. This parameter is only supported by some providers and for specific models. It will be ignored when unsupported.
+- `ImageToTextEarlyStoppingEnum(*args, **kwargs)` (function)
+- `ImageToTextGenerationParameters` (class): Parametrization of the text generation process
+- `ImageToTextInput` (class): Inputs for Image To Text inference
+- `ImageToTextOutput` (class): Outputs of inference for the Image To Text task
+- `ImageToTextParameters` (class): Additional inference parameters for Image To Text
+- `ImageToVideoInput` (class): Inputs for Image To Video inference
+- `ImageToVideoOutput` (class): Outputs of inference for the Image To Video task
+- `ImageToVideoParameters` (class): Additional inference parameters for Image To Video
+- `ImageToVideoTargetSize` (class): The size in pixel of the output video frames.
+- `InferenceClient` (class): Initialize a new Inference Client.
+- `InferenceEndpoint` (class): Contains information about a deployed Inference Endpoint.
+- `InferenceEndpointError` (class): Generic exception when dealing with Inference Endpoints.
+- `InferenceEndpointHardware` (class): Contains information about a hardware configuration available for Inference Endpoints.
+- `InferenceEndpointStatus` (class): str(object='') -> str str(bytes_or_buffer[, encoding[, errors]]) -> str
+- `InferenceEndpointTimeoutError` (class): Exception for timeouts while waiting for Inference Endpoint.
+- `InferenceEndpointType` (class): str(object='') -> str str(bytes_or_buffer[, encoding[, errors]]) -> str
+- `InferenceTimeoutError` (class): Error raised when a model is unavailable or the request times out.
+- `JobAccelerator` (class): Contains information about a Job accelerator (GPU).
+- `JobDurations` (class): Timing breakdown for a Job, computed server-side.
+- `JobHardware` (class): Enumeration of hardware flavors available to run Jobs on the Hub.
+- `JobHardwareInfo` (class): Contains information about available Job hardware.
+- `JobInfo` (class): Contains information about a Job.
+- `JobInitiator` (class): Contains information about what triggered a Job.
+- `JobNetwork` (class): Network group a Job joined.
+- `JobOwner` (class): JobOwner(id: str, name: str, type: str)
+- `JobStage` (class): Enumeration of possible stage of a Job on the Hub.
+- `JobStatus` (class): JobStatus(stage: huggingface_hub._jobs_api.JobStage, message: str | None, expose_urls: list[str] | None, ssh_url: str | None)
+- `KernelInfo` (class): Contains information about a kernel repo on the Hub. This object is returned by [`kernel_info`].
+- `MCPClient` (class): Client for connecting to one or more MCP servers and processing chat completions with tools.
+- `ModelCard` (class)
+- `ModelCardData` (class): Model Card Metadata that is used by Hugging Face Hub when included at the top of your README.md
+- `ModelHubMixin` (class): A generic mixin to integrate ANY machine learning framework with the Hub.
+- `ModelInfo` (class): Contains information about a model on the Hub. This object is returned by [`model_info`] and [`list_models`].
+- `OAuthInfo` (class): Information about the OAuth login.
+- `OAuthOrgInfo` (class): Information about an organization linked to a user logged in with OAuth.
+- `OAuthUserInfo` (class): Information about a user logged in with OAuth.
+- `ObjectDetectionBoundingBox` (class): The predicted bounding box. Coordinates are relative to the top left corner of the input image.
+- `ObjectDetectionInput` (class): Inputs for Object Detection inference
+- `ObjectDetectionOutputElement` (class): Outputs of inference for the Object Detection task
+- `ObjectDetectionParameters` (class): Additional inference parameters for Object Detection
+- `Organization` (class): Contains information about an organization on the Hub.
+- `PYTORCH_WEIGHTS_NAME` (str)
+- `Padding(*args, **kwargs)` (function)
+- `PyTorchModelHubMixin` (class): Implementation of [`ModelHubMixin`] to provide model Hub upload/download capabilities to PyTorch models. The model is set in evaluation mode by default using `model.eval()` (dropout modules are deacti
+- `QuestionAnsweringInput` (class): Inputs for Question Answering inference
+- `QuestionAnsweringInputData` (class): One (context, question) pair to answer
+- `QuestionAnsweringOutputElement` (class): Outputs of inference for the Question Answering task
+- `QuestionAnsweringParameters` (class): Additional inference parameters for Question Answering
+- `REPO_TYPE_DATASET` (str)
+- `REPO_TYPE_MODEL` (str)
+- `REPO_TYPE_SPACE` (str)
+- `RepoCard` (class)
+- `RepoFile` (class): Contains information about a file on the Hub.
+- `RepoFolder` (class): Contains information about a folder on the Hub.
+- `RepoStorageInfo` (class): Contains storage information about a repository on the Hub.
+- `RepoUrl` (class): Subclass of `str` describing a repo URL on the Hub.
+- `ResolvedRevision` (class): A git revision that has already been resolved to a commit hash.
+- `Sandbox` (class): An isolated cloud machine running on Hugging Face Jobs.
+- `SandboxCommandResult` (class): Result of a command executed in a sandbox with [`Sandbox.run`].
+- `SandboxPool` (class): A fleet of shared "host" jobs, each packing many landlock-isolated sandboxes.
+- `SandboxProcess` (class): A background process started in a sandbox with [`Sandbox.run`]`(..., background=True)`.
+- `SentenceSimilarityInput` (class): Inputs for Sentence similarity inference
+- `SentenceSimilarityInputData` (class): SentenceSimilarityInputData(sentences: list[str], source_sentence: str)
+- `SpaceCard` (class)
+- `SpaceCardData` (class): Space Card Metadata that is used by Hugging Face Hub when included at the top of your README.md
+- `SpaceHardware` (class): Enumeration of hardwares available to run your Space on the Hub.
+- `SpaceInfo` (class): Contains information about a Space on the Hub. This object is returned by [`space_info`] and [`list_spaces`].
+- `SpaceRuntime` (class): Contains information about the current runtime of a Space.
+- `SpaceSearchResult` (class): A single result from the Spaces semantic search API.
+- `SpaceSecret` (class): Contains information about a secret of a Space.
+- `SpaceStage` (class): Enumeration of possible stage of a Space on the Hub.
+- `SpaceStorage` (class): Enumeration of persistent storage available for your Space on the Hub.
+- `SpaceTemplate` (class): Contains information about a Space template available on the Hub.
+- `SpaceVariable` (class): Contains information about the current variables of a Space.
+- `StateDictSplit` (class): StateDictSplit(metadata: dict[str, typing.Any], filename_to_tensors: dict[str, list[str]], tensor_to_filename: dict[str, str])
+- `SummarizationInput` (class): Inputs for Summarization inference
+- `SummarizationOutput` (class): Outputs of inference for the Summarization task
+- `SummarizationParameters` (class): Additional inference parameters for summarization.
+- `SummarizationTruncationStrategy(*args, **kwargs)` (function)
+- `SyncOperation` (class): Represents a sync operation to be performed.
+- `SyncPlan` (class): Represents a complete sync plan.
+- `TF2_WEIGHTS_NAME` (str)
+- `TF_WEIGHTS_NAME` (str)
+- `TableQuestionAnsweringInput` (class): Inputs for Table Question Answering inference
+- `TableQuestionAnsweringInputData` (class): One (table, question) pair to answer
+- `TableQuestionAnsweringOutputElement` (class): Outputs of inference for the Table Question Answering task
+- `TableQuestionAnsweringParameters` (class): Additional inference parameters for Table Question Answering
+- `Text2TextGenerationInput` (class): Inputs for Text2text Generation inference
+- `Text2TextGenerationOutput` (class): Outputs of inference for the Text2text Generation task
+- `Text2TextGenerationParameters` (class): Additional inference parameters for Text2text Generation
+- `Text2TextGenerationTruncationStrategy(*args, **kwargs)` (function)
+- `TextClassificationInput` (class): Inputs for Text Classification inference
+- `TextClassificationOutputElement` (class): Outputs of inference for the Text Classification task
+- `TextClassificationOutputTransform(*args, **kwargs)` (function)
+- `TextClassificationParameters` (class): Additional inference parameters for Text Classification
+- `TextGenerationInput` (class): Text Generation Input. Auto-generated from TGI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tgi-import.ts.
+- `TextGenerationInputGenerateParameters` (class): TextGenerationInputGenerateParameters(adapter_id: str | None = None, best_of: int | None = None, decoder_input_details: bool | None = None, details: bool | None = None, do_sample: bool | None = None, 
+- `TextGenerationInputGrammarType` (class): TextGenerationInputGrammarType(type: 'TypeEnum', value: Any)
+- `TextGenerationOutput` (class): Text Generation Output. Auto-generated from TGI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tgi-import.ts.
+- `TextGenerationOutputBestOfSequence` (class): TextGenerationOutputBestOfSequence(finish_reason: 'TextGenerationOutputFinishReason', generated_text: str, generated_tokens: int, prefill: list[huggingface_hub.inference._generated.types.text_generati
+- `TextGenerationOutputDetails` (class): TextGenerationOutputDetails(finish_reason: 'TextGenerationOutputFinishReason', generated_tokens: int, prefill: list[huggingface_hub.inference._generated.types.text_generation.TextGenerationOutputPrefi
+- `TextGenerationOutputFinishReason(*args, **kwargs)` (function)
+- `TextGenerationOutputPrefillToken` (class): TextGenerationOutputPrefillToken(id: int, logprob: float, text: str)
+- `TextGenerationOutputToken` (class): TextGenerationOutputToken(id: int, logprob: float, special: bool, text: str)
+- `TextGenerationStreamOutput` (class): Text Generation Stream Output. Auto-generated from TGI specs. For more details, check out https://github.com/huggingface/huggingface.js/blob/main/packages/tasks/scripts/inference-tgi-import.ts.
+- `TextGenerationStreamOutputStreamDetails` (class): TextGenerationStreamOutputStreamDetails(finish_reason: 'TextGenerationOutputFinishReason', generated_tokens: int, input_length: int, seed: int | None = None)
+- `TextGenerationStreamOutputToken` (class): TextGenerationStreamOutputToken(id: int, logprob: float, special: bool, text: str)
+- `TextToAudioEarlyStoppingEnum(*args, **kwargs)` (function)
+- `TextToAudioGenerationParameters` (class): Parametrization of the text generation process
+- `TextToAudioInput` (class): Inputs for Text To Audio inference
+- `TextToAudioOutput` (class): Outputs of inference for the Text To Audio task
+- `TextToAudioParameters` (class): Additional inference parameters for Text To Audio
+- `TextToImageInput` (class): Inputs for Text To Image inference
+- `TextToImageOutput` (class): Outputs of inference for the Text To Image task
+- `TextToImageParameters` (class): Additional inference parameters for Text To Image
+- `TextToSpeechEarlyStoppingEnum(*args, **kwargs)` (function)
+- ... (list cut)

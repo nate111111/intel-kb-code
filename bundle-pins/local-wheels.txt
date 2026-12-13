@@ -1,0 +1,4 @@
+# Wheels in the bundle that are not files on PyPI (built on the build PC from source).
+# An inside PyPI mirror cannot have them: small ones are in bundle-pins/wheels/ (install.ps1
+# adds them with --find-links); bring the others from offline\wheels or upload them to the index.
+# file | size | where

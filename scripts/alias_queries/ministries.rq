@@ -1,0 +1,8 @@
+# Wikidata: government ministries of the countries in {{REGION}} (where Wikidata has them).
+# Labels and other names in he/ar/fa/en. List "wikidata_ministries". Data licence: CC0.
+SELECT DISTINCT ?item ?label WHERE {
+  VALUES ?country { {{REGION}} }
+  ?item wdt:P31/wdt:P279? wd:Q192350 ; wdt:P17 ?country .
+  { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+  FILTER(LANG(?label) IN ("he", "ar", "fa", "en"))
+}

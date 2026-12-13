@@ -1,0 +1,44 @@
+// intel-kb change gate for Jenkins (offline). docs/CI_INSIDE.md, "Jenkins".
+// New Item > Multibranch Pipeline > Branch source: your Git server (GitLab, Gitea, Bitbucket Server
+// plugins add merge/pull requests as branches) > Build configuration: by Jenkinsfile,
+// Script Path: ci/Jenkinsfile. Plugins used: Pipeline, JUnit (both usually installed already).
+//
+// Agent: a Jenkins agent on the Windows PC that has the intel-kb venv, with the label "intelkb-windows".
+// Set on that agent (Manage Jenkins > Nodes > the agent > Environment variables; not secret):
+//   INTELKB_PYTHON          C:\intel-kb\.venv\Scripts\python.exe
+//   INTELKB_CHECK_SETTINGS  C:\intel-kb\config\settings.toml   (optional: turns on the eval gate)
+// Linux agent instead: set CHECK_AGENT to "intelkb-linux" below (uses ci/linux_check.sh).
+
+CHECK_AGENT = 'intelkb-windows'      // a binding variable, readable inside pipeline {}
+
+pipeline {
+  agent { label CHECK_AGENT }
+  options {
+    timeout(time: 3, unit: 'HOURS')
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+  }
+  triggers {
+    cron('H(30-45) 19 * * *')   // nightly, Jenkins server time; outside the KB's 01:00-06:00 window
+  }
+  stages {
+    stage('Change check') {
+      steps {
+        script {
+          // Nightly (timer) runs the full check, everything else the standard one.
+          def nightly = !currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause').isEmpty()
+          if (isUnix()) {
+            sh "bash ci/linux_check.sh ${nightly ? 'full' : 'standard'}"
+          } else {
+            powershell "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\check_change.ps1 ${nightly ? '-Full' : ''}; exit \$LASTEXITCODE"
+          }
+        }
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'check-results/**', allowEmptyArchive: true
+      junit testResults: 'check-results/**/junit.xml', allowEmptyResults: true
+    }
+  }
+}

@@ -1,0 +1,101 @@
+@prefix gn: <https://www.geonames.org/ontology#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Subset of the GeoNames ontology (https://www.geonames.org/ontology/documentation.html, CC BY 4.0):
+# the nine feature classes and common feature codes, as SKOS concepts. Labels and comments paraphrased.
+# Use: a Location gets `featureCode gn:P.PPLC` (or skos:closeMatch) so "a city" and "a capital" are comparable.
+# Nothing looks up geonames.org; GeoNames ids (gn:geonamesID) are optional mappings only.
+<https://www.geonames.org/ontology> a owl:Ontology ; rdfs:label "GeoNames subset" ; owl:versionInfo "intelkb-vocab-1" .
+
+gn:Feature a owl:Class ; rdfs:label "Feature" ; rdfs:comment "A geographical feature: a country, city, site, river, mountain, road or building." .
+gn:Class a owl:Class ; rdfs:subClassOf skos:ConceptScheme ; rdfs:label "Feature class" ; rdfs:comment "One of the nine broad kinds of geographical feature (A, H, L, P, R, S, T, U, V)." .
+gn:Code a owl:Class ; rdfs:subClassOf skos:Concept ; rdfs:label "Feature code" ; rdfs:comment "A precise kind of geographical feature, e.g. capital city or airport." .
+gn:featureClass a owl:ObjectProperty ; rdfs:label "feature class" ; rdfs:range gn:Class ; rdfs:comment "The broad kind of the feature." .
+gn:featureCode a owl:ObjectProperty ; rdfs:label "feature code" ; rdfs:range gn:Code ; rdfs:comment "The precise kind of the feature." .
+gn:countryCode a owl:DatatypeProperty ; rdfs:label "country code" ; rdfs:comment "ISO 3166-1 alpha-2 code of the country the feature is in." .
+gn:parentFeature a owl:ObjectProperty ; rdfs:label "parent feature" ; rdfs:comment "The feature this one lies in (city in district in country)." .
+gn:geonamesID a owl:AnnotationProperty ; rdfs:label "GeoNames id" ; rdfs:comment "GeoNames numeric id; optional mapping, never looked up." .
+
+gn:A a gn:Class, skos:ConceptScheme ; skos:notation "A" ; skos:prefLabel "Country, state, region"@en ; rdfs:comment "Political and administrative areas." .
+gn:H a gn:Class, skos:ConceptScheme ; skos:notation "H" ; skos:prefLabel "Stream, lake"@en ; rdfs:comment "Water features." .
+gn:L a gn:Class, skos:ConceptScheme ; skos:notation "L" ; skos:prefLabel "Parks, area"@en ; rdfs:comment "Areas and regions that are not administrative." .
+gn:P a gn:Class, skos:ConceptScheme ; skos:notation "P" ; skos:prefLabel "City, village"@en ; rdfs:comment "Populated places." .
+gn:R a gn:Class, skos:ConceptScheme ; skos:notation "R" ; skos:prefLabel "Road, railroad"@en ; rdfs:comment "Roads, railways and other routes." .
+gn:S a gn:Class, skos:ConceptScheme ; skos:notation "S" ; skos:prefLabel "Spot, building, farm"@en ; rdfs:comment "Sites, buildings and facilities." .
+gn:T a gn:Class, skos:ConceptScheme ; skos:notation "T" ; skos:prefLabel "Mountain, hill, rock"@en ; rdfs:comment "Terrain features." .
+gn:U a gn:Class, skos:ConceptScheme ; skos:notation "U" ; skos:prefLabel "Undersea"@en ; rdfs:comment "Undersea features." .
+gn:V a gn:Class, skos:ConceptScheme ; skos:notation "V" ; skos:prefLabel "Forest, heath"@en ; rdfs:comment "Vegetation features." .
+
+gn:A.PCLI a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.PCLI" ; skos:prefLabel "independent political entity"@en ; rdfs:comment "A sovereign country." .
+gn:A.PCLD a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.PCLD" ; skos:prefLabel "dependent political entity"@en ; rdfs:comment "A territory governed by another country." .
+gn:A.TERR a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.TERR" ; skos:prefLabel "territory"@en ; rdfs:comment "A territory with its own status." .
+gn:A.ADM1 a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.ADM1" ; skos:prefLabel "first-order administrative division"@en ; rdfs:comment "State, province, governorate or district (top level below the country)." .
+gn:A.ADM2 a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.ADM2" ; skos:prefLabel "second-order administrative division"@en ; rdfs:comment "A subdivision of a first-order division." .
+gn:A.ADM3 a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.ADM3" ; skos:prefLabel "third-order administrative division"@en ; rdfs:comment "A subdivision of a second-order division." .
+gn:A.ADMD a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.ADMD" ; skos:prefLabel "administrative division"@en ; rdfs:comment "An administrative division of unknown level." .
+gn:A.ZN a gn:Code, skos:Concept ; skos:inScheme gn:A ; skos:notation "A.ZN" ; skos:prefLabel "zone"@en ; rdfs:comment "A zone with special status, e.g. a buffer or demilitarised zone." .
+
+gn:P.PPL a gn:Code, skos:Concept ; skos:inScheme gn:P ; skos:notation "P.PPL" ; skos:prefLabel "populated place"@en ; rdfs:comment "A city, town or village." .
+gn:P.PPLC a gn:Code, skos:Concept ; skos:inScheme gn:P ; skos:notation "P.PPLC" ; skos:prefLabel "capital of a political entity"@en ; rdfs:comment "A national capital." .
+gn:P.PPLA a gn:Code, skos:Concept ; skos:inScheme gn:P ; skos:notation "P.PPLA" ; skos:prefLabel "seat of a first-order administrative division"@en ; rdfs:comment "A provincial or state capital." .
+gn:P.PPLA2 a gn:Code, skos:Concept ; skos:inScheme gn:P ; skos:notation "P.PPLA2" ; skos:prefLabel "seat of a second-order administrative division"@en ; rdfs:comment "A district capital." .
+gn:P.PPLX a gn:Code, skos:Concept ; skos:inScheme gn:P ; skos:notation "P.PPLX" ; skos:prefLabel "section of populated place"@en ; rdfs:comment "A neighbourhood or quarter of a city." .
+gn:P.PPLL a gn:Code, skos:Concept ; skos:inScheme gn:P ; skos:notation "P.PPLL" ; skos:prefLabel "populated locality"@en ; rdfs:comment "A small or loosely defined populated place." .
+
+gn:S.AIRP a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.AIRP" ; skos:prefLabel "airport"@en ; rdfs:comment "A place where aircraft regularly land and take off, with buildings." .
+gn:S.AIRB a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.AIRB" ; skos:prefLabel "airbase"@en ; rdfs:comment "An airport used by military aircraft." .
+gn:S.AIRF a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.AIRF" ; skos:prefLabel "airfield"@en ; rdfs:comment "A place where aircraft land and take off, with few or no facilities." .
+gn:S.MILB a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.MILB" ; skos:prefLabel "military base"@en ; rdfs:comment "A place used by armed forces for operations or training." .
+gn:S.INSM a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.INSM" ; skos:prefLabel "military installation"@en ; rdfs:comment "A facility of armed forces." .
+gn:S.BLDG a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.BLDG" ; skos:prefLabel "building"@en ; rdfs:comment "A building with no more specific code." .
+gn:S.BDG a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.BDG" ; skos:prefLabel "bridge"@en ; rdfs:comment "A structure carrying a road or railway over an obstacle." .
+gn:S.DAM a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.DAM" ; skos:prefLabel "dam"@en ; rdfs:comment "A barrier across a stream or river." .
+gn:S.PS a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.PS" ; skos:prefLabel "power station"@en ; rdfs:comment "A facility that generates electricity." .
+gn:S.OILR a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.OILR" ; skos:prefLabel "oil refinery"@en ; rdfs:comment "A facility that refines crude oil." .
+gn:S.HSP a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.HSP" ; skos:prefLabel "hospital"@en ; rdfs:comment "A building where the sick or injured are treated." .
+gn:S.SCH a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.SCH" ; skos:prefLabel "school"@en ; rdfs:comment "A building for teaching." .
+gn:S.UNIV a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.UNIV" ; skos:prefLabel "university"@en ; rdfs:comment "An institution of higher learning." .
+gn:S.RSTN a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.RSTN" ; skos:prefLabel "railroad station"@en ; rdfs:comment "A railway station." .
+gn:S.PSTB a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.PSTB" ; skos:prefLabel "border post"@en ; rdfs:comment "A post or station at an international border." .
+gn:S.CSTM a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.CSTM" ; skos:prefLabel "customs house"@en ; rdfs:comment "A building where customs are collected." .
+gn:S.PRN a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.PRN" ; skos:prefLabel "prison"@en ; rdfs:comment "A facility for detaining people." .
+gn:S.FT a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.FT" ; skos:prefLabel "fort"@en ; rdfs:comment "A defensive structure or earthwork." .
+gn:S.MSQE a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.MSQE" ; skos:prefLabel "mosque"@en ; rdfs:comment "A Muslim place of worship." .
+gn:S.SYG a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.SYG" ; skos:prefLabel "synagogue"@en ; rdfs:comment "A Jewish place of worship." .
+gn:S.CH a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.CH" ; skos:prefLabel "church"@en ; rdfs:comment "A Christian place of worship." .
+gn:S.STDM a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.STDM" ; skos:prefLabel "stadium"@en ; rdfs:comment "A structure with a field for sports and seats for spectators." .
+gn:S.HTL a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.HTL" ; skos:prefLabel "hotel"@en ; rdfs:comment "A building providing lodging." .
+gn:S.MKT a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.MKT" ; skos:prefLabel "market"@en ; rdfs:comment "A place where goods are bought and sold." .
+gn:S.ANS a gn:Code, skos:Concept ; skos:inScheme gn:S ; skos:notation "S.ANS" ; skos:prefLabel "archaeological or ancient site"@en ; rdfs:comment "A place with remains of past human activity." .
+
+gn:H.STM a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.STM" ; skos:prefLabel "stream"@en ; rdfs:comment "A river or stream." .
+gn:H.LK a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.LK" ; skos:prefLabel "lake"@en ; rdfs:comment "A large inland body of standing water." .
+gn:H.WAD a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.WAD" ; skos:prefLabel "wadi"@en ; rdfs:comment "A valley or ravine that is dry except in the rainy season." .
+gn:H.STRT a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.STRT" ; skos:prefLabel "strait"@en ; rdfs:comment "A narrow waterway joining two larger bodies of water." .
+gn:H.BAY a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.BAY" ; skos:prefLabel "bay"@en ; rdfs:comment "A coastal indentation." .
+gn:H.GULF a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.GULF" ; skos:prefLabel "gulf"@en ; rdfs:comment "A large recess in the coastline." .
+gn:H.CNL a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.CNL" ; skos:prefLabel "canal"@en ; rdfs:comment "An artificial watercourse." .
+gn:H.RSV a gn:Code, skos:Concept ; skos:inScheme gn:H ; skos:notation "H.RSV" ; skos:prefLabel "reservoir"@en ; rdfs:comment "An artificial lake." .
+
+gn:L.PRT a gn:Code, skos:Concept ; skos:inScheme gn:L ; skos:notation "L.PRT" ; skos:prefLabel "port"@en ; rdfs:comment "A place with harbour facilities for ships." .
+gn:L.RGN a gn:Code, skos:Concept ; skos:inScheme gn:L ; skos:notation "L.RGN" ; skos:prefLabel "region"@en ; rdfs:comment "An area with common features, not an administrative division." .
+gn:L.AREA a gn:Code, skos:Concept ; skos:inScheme gn:L ; skos:notation "L.AREA" ; skos:prefLabel "area"@en ; rdfs:comment "A tract of land without fixed boundaries." .
+gn:L.INDS a gn:Code, skos:Concept ; skos:inScheme gn:L ; skos:notation "L.INDS" ; skos:prefLabel "industrial area"@en ; rdfs:comment "An area of factories and plants." .
+gn:L.CST a gn:Code, skos:Concept ; skos:inScheme gn:L ; skos:notation "L.CST" ; skos:prefLabel "coast"@en ; rdfs:comment "A zone of land next to the sea." .
+
+gn:R.RD a gn:Code, skos:Concept ; skos:inScheme gn:R ; skos:notation "R.RD" ; skos:prefLabel "road"@en ; rdfs:comment "An open way for vehicles." .
+gn:R.RR a gn:Code, skos:Concept ; skos:inScheme gn:R ; skos:notation "R.RR" ; skos:prefLabel "railroad"@en ; rdfs:comment "A permanent twin steel-rail track." .
+gn:R.RDJCT a gn:Code, skos:Concept ; skos:inScheme gn:R ; skos:notation "R.RDJCT" ; skos:prefLabel "road junction"@en ; rdfs:comment "A place where two or more roads join." .
+gn:R.TNL a gn:Code, skos:Concept ; skos:inScheme gn:R ; skos:notation "R.TNL" ; skos:prefLabel "tunnel"@en ; rdfs:comment "A subterranean passageway for transportation." .
+
+gn:T.MT a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.MT" ; skos:prefLabel "mountain"@en ; rdfs:comment "An elevation standing high above the surrounding area." .
+gn:T.HLL a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.HLL" ; skos:prefLabel "hill"@en ; rdfs:comment "A rounded elevation of limited extent." .
+gn:T.VAL a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.VAL" ; skos:prefLabel "valley"@en ; rdfs:comment "An elongated depression, usually traversed by a stream." .
+gn:T.DSRT a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.DSRT" ; skos:prefLabel "desert"@en ; rdfs:comment "A large area with little or no vegetation." .
+gn:T.ISL a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.ISL" ; skos:prefLabel "island"@en ; rdfs:comment "A tract of land surrounded by water." .
+gn:T.PEN a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.PEN" ; skos:prefLabel "peninsula"@en ; rdfs:comment "A land area almost surrounded by water." .
+gn:T.PASS a gn:Code, skos:Concept ; skos:inScheme gn:T ; skos:notation "T.PASS" ; skos:prefLabel "pass"@en ; rdfs:comment "A break in a mountain range used as a route." .
+
+gn:V.FRST a gn:Code, skos:Concept ; skos:inScheme gn:V ; skos:notation "V.FRST" ; skos:prefLabel "forest"@en ; rdfs:comment "An area dominated by trees." .

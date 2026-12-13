@@ -1,0 +1,25 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+# Subset of W3C DCAT 3 (https://www.w3.org/TR/vocab-dcat-3/). Describes collections, datasets and their files.
+<http://www.w3.org/ns/dcat> a owl:Ontology ; rdfs:label "DCAT subset" ; owl:versionInfo "intelkb-vocab-1" .
+dcat:Catalog a owl:Class ; rdfs:label "Catalog" ;
+    rdfs:comment "A curated collection of datasets or documents, e.g. a folder or Confluence space." .
+dcat:Dataset a owl:Class ; rdfs:label "Dataset" ;
+    rdfs:comment "A collection of data or documents published or kept together." .
+dcat:Distribution a owl:Class ; rdfs:label "Distribution" ;
+    rdfs:comment "One file or form of a dataset, e.g. a PDF or spreadsheet." .
+dcat:dataset a owl:ObjectProperty ; rdfs:label "dataset" ; rdfs:domain dcat:Catalog ; rdfs:range dcat:Dataset ;
+    rdfs:comment "A dataset that is part of the catalog." .
+dcat:distribution a owl:ObjectProperty ; rdfs:label "distribution" ; rdfs:domain dcat:Dataset ; rdfs:range dcat:Distribution ;
+    rdfs:comment "A file or form of the dataset." .
+dcat:keyword a owl:DatatypeProperty ; rdfs:label "keyword" ;
+    rdfs:comment "A keyword describing the dataset." .
+dcat:theme a owl:ObjectProperty ; rdfs:label "theme" ;
+    rdfs:comment "A main topic of the dataset." .
+dcat:mediaType a owl:DatatypeProperty ; rdfs:label "media type" ;
+    rdfs:comment "The file type of a distribution." .
+dcat:downloadURL a owl:DatatypeProperty ; rdfs:label "download URL" ;
+    rdfs:comment "Where the file can be fetched." .

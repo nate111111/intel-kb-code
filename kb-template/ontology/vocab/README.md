@@ -1,0 +1,55 @@
+# Vocabularies: standard and local
+
+Small, curated subsets of published vocabularies, as Turtle. They are fixed files in the KB repo,
+read by `intelkb/ontology.py`; no agent reads a vocabulary from a web page or prose.
+
+Rules
+- Discovery prefers terms in this order: **standard** (this folder), then **local** (`local.ttl`), then a
+  **new** term in `../core.ttl`. A new KB class should be `rdfs:subClassOf` a standard or local class
+  where one fits; a new property may be `rdfs:subPropertyOf` one.
+- Standard files are not edited by the AI. Local files may get AI-proposed additions, approved by a
+  person through a merge request (review kind `ontology`).
+- Never delete a term: `owl:deprecated true` plus `dcterms:isReplacedBy <new term>`.
+
+| File | Vocabulary | Namespace | What is included | Licence |
+| --- | --- | --- | --- | --- |
+| org.ttl | W3C Organization Ontology (ORG) | `http://www.w3.org/ns/org#` | Organization, FormalOrganization, OrganizationalUnit, Membership, Post, Role, Site; memberOf, subOrganizationOf, unitOf, hasSite, headOf, holds, role ... | W3C Software and Document License |
+| prov.ttl | W3C PROV-O | `http://www.w3.org/ns/prov#` | Entity, Activity, Agent; wasDerivedFrom, wasAttributedTo, wasGeneratedBy, generatedAtTime | W3C Software and Document License |
+| skos.ttl | W3C SKOS | `http://www.w3.org/2004/02/skos/core#` | Concept, ConceptScheme; prefLabel, altLabel, broader, narrower, related, exactMatch, closeMatch, definition | W3C Software and Document License |
+| skosxl.ttl | W3C SKOS-XL | `http://www.w3.org/2008/05/skos-xl#` | Label; literalForm, prefLabel, altLabel, hiddenLabel (names with their own data, e.g. transliterations) | W3C Software and Document License |
+| people_places.ttl | FOAF + schema.org | `http://xmlns.com/foaf/0.1/`, `https://schema.org/` | foaf:Person, foaf:Agent, foaf:name; schema:Person, Place, Event, Product, SoftwareApplication, location, startDate, endDate | FOAF: CC BY 1.0; schema.org: CC BY-SA 3.0 |
+| schema_more.ttl | schema.org | `https://schema.org/` | Organization, CreativeWork, Report, Message, Role, PostalAddress, GeoCoordinates, Country, City; author, about, mentions, dates, memberOf, parent/subOrganization, address, geo, owns, manufacturer, participant ... | CC BY-SA 3.0 |
+| dcterms.ttl | DCMI Metadata Terms | `http://purl.org/dc/terms/` | title, creator, publisher, created, issued, modified, identifier, source, references, isReplacedBy, replaces, subject, coverage, accessRights ... | CC BY 4.0 |
+| dcat.ttl | W3C DCAT 3 | `http://www.w3.org/ns/dcat#` | Catalog, Dataset, Distribution; dataset, distribution, keyword, theme, mediaType | W3C Software and Document License |
+| time.ttl | W3C OWL-Time | `http://www.w3.org/2006/time#` | TemporalEntity, Instant, Interval; hasBeginning, hasEnd, inXSDDate(Time), before, after, intervalDuring, hasTime | W3C Software and Document License |
+| geo.ttl | W3C Basic Geo (WGS84) | `http://www.w3.org/2003/01/geo/wgs84_pos#` | SpatialThing, Point; lat, long, alt, location | W3C Software and Document License |
+| vcard.ttl | W3C vCard Ontology | `http://www.w3.org/2006/vcard/ns#` | Kind, Address; fn, hasEmail, hasTelephone, hasAddress, address parts, hasOrganizationName, hasTitle | W3C Software and Document License |
+| wikidata.ttl | Wikidata property ids | `http://www.wikidata.org/prop/direct/` | 30 common property ids (P31, P108, P749, P159, P571, P580, P582 ...) as annotation properties for **optional mappings only** | CC0 1.0 |
+| geonames.ttl | GeoNames ontology | `https://www.geonames.org/ontology#` | Feature, featureClass, featureCode, countryCode, parentFeature; the 9 feature classes and ~60 common feature codes (PCLI, ADM1, PPLC, AIRP, MILB, PSTB, WAD ...) as SKOS concepts | CC BY 4.0 |
+| iso3166.ttl | ISO 3166-1 countries | `https://intel-kb.local/vocab/iso3166#` | all 249 codes (alpha-2 term name; alpha-3, numeric as notations), names in en/he/ar/fa | codes: ISO; names: Debian iso-codes (LGPL-2.1+), Unicode CLDR (Unicode License v3) |
+| iso639.ttl | ISO 639 languages | `https://intel-kb.local/vocab/iso639#` | all 184 two-letter languages with three-letter codes, names in en/he/ar/fa | as above |
+| iso15924.ttl | ISO 15924 scripts | `https://intel-kb.local/vocab/iso15924#` | all 182 scripts (Hebr, Arab, Latn ...) | as above |
+| iso4217.ttl | ISO 4217 currencies | `https://intel-kb.local/vocab/iso4217#` | all 181 currencies | as above |
+| dcmitype.ttl | DCMI Type Vocabulary | `http://purl.org/dc/dcmitype/` | Text, Image, StillImage, MovingImage, Sound, Dataset, Collection, Event, Software, Service ... | CC BY 4.0 |
+| cameo.ttl | CAMEO event categories | `https://intel-kb.local/vocab/cameo#` | the 20 top-level event codes (statement ... mass violence) as SKOS concepts | freely published codebook; labels paraphrased |
+| local.ttl | your organisation | `https://intel-kb.local/local#` | a code-list scheme and commented examples; organisation-specific terms | yours |
+
+The ISO files are generated by `scripts/gen_vocab_iso.py` (outside the network, from Debian iso-codes and
+CLDR via babel); do not edit them by hand.
+
+Events: schema.org `Event` plus OWL-Time cover what we need. LODE (Linking Open Descriptions of Events)
+is not bundled: its licence is not clearly stated. Add it yourself if your legal check allows.
+
+Term IRIs, labels, domains and ranges follow the published vocabularies. The `rdfs:comment` texts are
+short paraphrases written for the extraction model, not copies of the specifications.
+
+## Adding more terms from a full specification
+
+1. Open the specification (e.g. https://schema.org/Organization, https://www.w3.org/TR/vocab-org/).
+2. Copy the term's IRI exactly; write `rdfs:label` and a one-sentence `rdfs:comment` in your own words;
+   copy `rdfs:domain` / `rdfs:range` / `rdfs:subClassOf` only if those terms are also bundled (or add them too).
+3. Add it to the matching file (or a new `<name>.ttl` with an `owl:Ontology` header and its licence in this table).
+4. Check it parses: `intelkb ontology-test --kb <name>` (it loads every vocabulary file and reports unknown
+   parent terms) and open a merge request.
+
+Mapping to Wikidata (optional): `:works_for skos:closeMatch wdt:P108 .` in `../core.ttl`. Nothing looks it up.

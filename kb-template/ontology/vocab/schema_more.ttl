@@ -1,0 +1,68 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <https://schema.org/> .
+# More schema.org terms (CC BY-SA 3.0): documents, roles, addresses, coordinates.
+<https://intel-kb.local/vocab/schema_more> a owl:Ontology ; rdfs:label "schema.org subset (documents, roles, addresses)" ; owl:versionInfo "intelkb-vocab-1" .
+schema:Organization a owl:Class ; rdfs:label "Organization" ;
+    rdfs:comment "An organisation such as a company, agency, unit or club." .
+schema:CreativeWork a owl:Class ; rdfs:label "Creative work" ;
+    rdfs:comment "A written or recorded work, e.g. a document." .
+schema:Report a owl:Class ; rdfs:label "Report" ; rdfs:subClassOf schema:CreativeWork ;
+    rdfs:comment "A report: a document that sets out findings." .
+schema:Message a owl:Class ; rdfs:label "Message" ; rdfs:subClassOf schema:CreativeWork ;
+    rdfs:comment "A message, e.g. a cable, email or memo." .
+schema:Role a owl:Class ; rdfs:label "Role" ;
+    rdfs:comment "A role played by a person in an organisation or event, with dates." .
+schema:PostalAddress a owl:Class ; rdfs:label "Postal address" ;
+    rdfs:comment "A mailing address." .
+schema:GeoCoordinates a owl:Class ; rdfs:label "Geo coordinates" ;
+    rdfs:comment "Latitude and longitude of a place." .
+schema:Country a owl:Class ; rdfs:label "Country" ; rdfs:subClassOf schema:Place ;
+    rdfs:comment "A country." .
+schema:City a owl:Class ; rdfs:label "City" ; rdfs:subClassOf schema:Place ;
+    rdfs:comment "A city or town." .
+schema:author a owl:ObjectProperty ; rdfs:label "author" ; rdfs:domain schema:CreativeWork ;
+    rdfs:comment "Who wrote the work." .
+schema:dateCreated a owl:DatatypeProperty ; rdfs:label "date created" ; rdfs:range xsd:date ;
+    rdfs:comment "When the work was created." .
+schema:datePublished a owl:DatatypeProperty ; rdfs:label "date published" ; rdfs:range xsd:date ;
+    rdfs:comment "When the work was published or issued." .
+schema:about a owl:ObjectProperty ; rdfs:label "about" ;
+    rdfs:comment "What the work is about." .
+schema:mentions a owl:ObjectProperty ; rdfs:label "mentions" ;
+    rdfs:comment "Something the work mentions." .
+schema:memberOf a owl:ObjectProperty ; rdfs:label "member of" ;
+    rdfs:comment "An organisation the person or organisation belongs to." .
+schema:parentOrganization a owl:ObjectProperty ; rdfs:label "parent organization" ; rdfs:range schema:Organization ;
+    rdfs:comment "The larger organisation this belongs to." .
+schema:subOrganization a owl:ObjectProperty ; rdfs:label "sub-organization" ; rdfs:range schema:Organization ;
+    rdfs:comment "A part of this organisation." .
+schema:founder a owl:ObjectProperty ; rdfs:label "founder" ;
+    rdfs:comment "Who founded it." .
+schema:foundingDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "founding date" ; rdfs:range xsd:date ;
+    rdfs:comment "When it was founded." .
+schema:address a owl:ObjectProperty ; rdfs:label "address" ; rdfs:range schema:PostalAddress ;
+    rdfs:comment "Physical address." .
+schema:geo a owl:ObjectProperty ; rdfs:label "geo" ; rdfs:range schema:GeoCoordinates ;
+    rdfs:comment "Coordinates of the place." .
+schema:latitude a owl:DatatypeProperty ; rdfs:label "latitude" ; rdfs:domain schema:GeoCoordinates ;
+    rdfs:comment "Latitude." .
+schema:longitude a owl:DatatypeProperty ; rdfs:label "longitude" ; rdfs:domain schema:GeoCoordinates ;
+    rdfs:comment "Longitude." .
+schema:addressCountry a owl:DatatypeProperty ; rdfs:label "address country" ; rdfs:domain schema:PostalAddress ;
+    rdfs:comment "Country of the address." .
+schema:addressLocality a owl:DatatypeProperty ; rdfs:label "address locality" ; rdfs:domain schema:PostalAddress ;
+    rdfs:comment "City of the address." .
+schema:roleName a owl:DatatypeProperty ; rdfs:label "role name" ; rdfs:domain schema:Role ;
+    rdfs:comment "Name of the role." .
+schema:identifier a owl:DatatypeProperty ; rdfs:label "identifier" ;
+    rdfs:comment "Any identifier, e.g. a code or number." .
+schema:manufacturer a owl:ObjectProperty ; rdfs:label "manufacturer" ; rdfs:domain schema:Product ;
+    rdfs:comment "Who makes the product." .
+schema:owns a owl:ObjectProperty ; rdfs:label "owns" ;
+    rdfs:comment "Something the person or organisation owns." .
+schema:participant a owl:ObjectProperty ; rdfs:label "participant" ; rdfs:domain schema:Event ;
+    rdfs:comment "Who takes part in the event." .
+schema:organizer a owl:ObjectProperty ; rdfs:label "organizer" ; rdfs:domain schema:Event ;
+    rdfs:comment "Who organises the event." .

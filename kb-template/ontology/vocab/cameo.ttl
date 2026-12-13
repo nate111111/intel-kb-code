@@ -1,0 +1,33 @@
+@prefix cameo: <https://intel-kb.local/vocab/cameo#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# CAMEO event categories (Conflict and Mediation Event Observations; Schrodt et al., Event Data Project,
+# used by GDELT and ICEWS): the 20 top-level codes only, as SKOS concepts. The codebook is freely published;
+# labels and comments here are short paraphrases. Use for the kind of an Event (e.g. `event_type cameo:c19`).
+# Finer codes (e.g. 190-196) can be added the same way with skos:broader the top-level code.
+<https://intel-kb.local/vocab/cameo> a owl:Ontology ; rdfs:label "CAMEO top-level event categories" ; owl:versionInfo "intelkb-vocab-1" .
+cameo:scheme a skos:ConceptScheme ; skos:prefLabel "CAMEO event categories"@en ;
+    rdfs:comment "Twenty broad kinds of political event, from statements (01) to mass violence (20). Codes 01-04 verbal cooperation, 05-08 material cooperation, 09-13 verbal conflict, 14-20 material conflict." .
+
+cameo:c01 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "01" ; skos:prefLabel "Make public statement"@en ; rdfs:comment "A public statement, comment or denial." .
+cameo:c02 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "02" ; skos:prefLabel "Appeal"@en ; rdfs:comment "A request or appeal for cooperation, aid, talks or change." .
+cameo:c03 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "03" ; skos:prefLabel "Express intent to cooperate"@en ; rdfs:comment "A stated intention to cooperate, help or negotiate." .
+cameo:c04 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "04" ; skos:prefLabel "Consult"@en ; rdfs:comment "Talks, visits, meetings or mediation." .
+cameo:c05 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "05" ; skos:prefLabel "Engage in diplomatic cooperation"@en ; rdfs:comment "Praise, recognition, apology, agreements signed." .
+cameo:c06 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "06" ; skos:prefLabel "Engage in material cooperation"@en ; rdfs:comment "Economic, military or judicial cooperation, sharing intelligence." .
+cameo:c07 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "07" ; skos:prefLabel "Provide aid"@en ; rdfs:comment "Economic, military, humanitarian aid or protection." .
+cameo:c08 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "08" ; skos:prefLabel "Yield"@en ; rdfs:comment "Easing restrictions, releasing people or property, ceasefire, retreat." .
+cameo:c09 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "09" ; skos:prefLabel "Investigate"@en ; rdfs:comment "An investigation into crime, corruption, human rights abuse or military action." .
+cameo:c10 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "10" ; skos:prefLabel "Demand"@en ; rdfs:comment "A demand for cooperation, change, concessions or rights." .
+cameo:c11 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "11" ; skos:prefLabel "Disapprove"@en ; rdfs:comment "Criticism, accusation, complaint or lawsuit." .
+cameo:c12 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "12" ; skos:prefLabel "Reject"@en ; rdfs:comment "Refusal of a request, proposal, mediation or demand." .
+cameo:c13 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "13" ; skos:prefLabel "Threaten"@en ; rdfs:comment "A threat of sanctions, force or other harm; an ultimatum." .
+cameo:c14 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "14" ; skos:prefLabel "Protest"@en ; rdfs:comment "Demonstrations, strikes, boycotts, blockades." .
+cameo:c15 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "15" ; skos:prefLabel "Exhibit force posture"@en ; rdfs:comment "Raised alert, mobilisation, deployment or show of force short of use." .
+cameo:c16 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "16" ; skos:prefLabel "Reduce relations"@en ; rdfs:comment "Cutting ties, aid or negotiations; expelling diplomats." .
+cameo:c17 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "17" ; skos:prefLabel "Coerce"@en ; rdfs:comment "Seizure of property, arrests, restrictions, repression, cyber attack." .
+cameo:c18 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "18" ; skos:prefLabel "Assault"@en ; rdfs:comment "Abduction, physical assault, bombing, assassination by small groups." .
+cameo:c19 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "19" ; skos:prefLabel "Fight"@en ; rdfs:comment "Use of conventional military force: clashes, air strikes, artillery, occupation." .
+cameo:c20 a skos:Concept ; skos:inScheme cameo:scheme ; skos:notation "20" ; skos:prefLabel "Use unconventional mass violence"@en ; rdfs:comment "Mass killings, ethnic cleansing, weapons of mass destruction." .

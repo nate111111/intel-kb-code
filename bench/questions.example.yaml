@@ -1,0 +1,68 @@
+# Benchmark questions. Write them BEFORE looking at any system's answers, ideally by someone who did not
+# build any of the systems, from the raw documents. Mix the types; include traps. Paths are relative to the data
+# folder given to `bench corpus`. Check with: python -m bench check
+#
+# Fields: id, question, type, reference_answer, key_facts, expected_sources, expected_quotes,
+#         numeric_answer + tolerance (numeric), current_value + outdated_values (change_over_time),
+#         conflicting_values (contradiction), update (update test, optional)
+#         cluster (questions resampled together; default: first expected source),
+#         written_from (raw = from the source documents; kb = from a system's output, biased), heldout (true/false)
+# How many: pilot about 60; comparison with friends' systems 150-250, at least 25 per type (bench/README.md).
+# Types:  lookup | multi_hop | cross_doc_synthesis | numeric | change_over_time | contradiction | unanswerable
+
+- id: q01
+  type: lookup
+  question: Who owns the payments gateway?
+  reference_answer: Finance IT owns the Payments Gateway.
+  key_facts: [Finance IT owns the Payments Gateway]
+  expected_sources: [reviews/architecture-2026.docx]
+  expected_quotes: ["Payments Gateway is owned by Finance IT."]
+  update:                                   # optional: used by the update test
+    file: reviews/architecture-2026.docx
+    change: change the owner to "Group Treasury" in section 2
+    reference_answer_after: Group Treasury owns the Payments Gateway.
+    key_facts_after: [Group Treasury owns the Payments Gateway]
+
+- id: q02
+  type: multi_hop
+  question: Which team owns the system that the payments gateway depends on?
+  reference_answer: The gateway depends on Core Banking, which Finance IT owns.
+  key_facts: [the gateway depends on Core Banking, Core Banking is owned by Finance IT]
+  expected_sources: [reviews/architecture-2026.docx, notes/dependencies.md]
+
+- id: q03
+  type: cross_doc_synthesis
+  question: What do the architecture reviews say about single points of failure?
+  reference_answer: Both the 2025 and 2026 reviews name Core Banking as the main single point of failure.
+  key_facts: [2025 review names Core Banking as a single point of failure,
+              2026 review names Core Banking as a single point of failure]
+  expected_sources: [reviews/architecture-2025.docx, reviews/architecture-2026.docx]
+
+- id: q04
+  type: numeric
+  question: What is the gateway's yearly transaction limit?
+  reference_answer: 40 million transactions per year.
+  numeric_answer: 40000000
+  tolerance: 0.01                           # relative; 0.01 = 1%
+  expected_sources: [specs/gateway-limits.xlsx]
+
+- id: q05
+  type: change_over_time
+  question: Who owns Core Banking?
+  reference_answer: Finance IT since the 2026 reorganisation; before that Treasury.
+  key_facts: [Finance IT owns Core Banking now]
+  current_value: Finance IT
+  outdated_values: [Treasury]
+  expected_sources: [reviews/architecture-2026.docx, reviews/architecture-2025.docx]
+
+- id: q06
+  type: contradiction
+  question: How many data centres does the payments platform run in?
+  reference_answer: The sources disagree - the 2026 review says two, the runbook says three.
+  key_facts: [the sources disagree]
+  conflicting_values: ["two", "three"]
+  expected_sources: [reviews/architecture-2026.docx, ops/runbook.pdf]
+
+- id: q07
+  type: unanswerable
+  question: What is the cafeteria menu for Friday?

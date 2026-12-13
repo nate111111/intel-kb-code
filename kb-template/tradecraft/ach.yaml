@@ -1,0 +1,39 @@
+# Analysis of Competing Hypotheses (docs/TRADECRAFT.md#ach). Used by `intelkb ach`.
+#
+# ACH is an analyst aid. In a controlled study it did not make judgements more accurate; it did help
+# analysts see which evidence matters. Coherent probabilities (they add up to 100%) did cut error.
+
+# Rating scale for each evidence x hypothesis cell. score: how strongly the evidence supports (+) or
+# argues against (-) the hypothesis. inconsistency: what the cell adds to the hypothesis' inconsistency
+# score (ACH ranks hypotheses by the LEAST inconsistent evidence, not the most supporting).
+ratings:
+  CC: {label: "very consistent", score: 2, inconsistency: 0}
+  C:  {label: "consistent", score: 1, inconsistency: 0}
+  N:  {label: "neutral", score: 0, inconsistency: 0}
+  I:  {label: "inconsistent", score: -1, inconsistency: 1}
+  II: {label: "very inconsistent", score: -2, inconsistency: 2}
+  NA: {label: "not applicable", score: null, inconsistency: 0}
+
+# Evidence weight = the weight you give it (default 1) x the factor for its information credibility
+# (grading.yaml, per fact: set by a person, else suggested by the code). Unknown codes count 1.
+credibility_factor:
+  "1": 1.0
+  "2": 0.9
+  "3": 0.75
+  "4": 0.5
+  "5": 0.25
+  "6": 0.6
+  confirmed: 1.0
+  plausible: 0.75
+  doubtful: 0.4
+  unknown: 0.6
+
+# Evidence whose newest as-of date is older than this many days (at the analysis date) is flagged stale.
+stale_days: 365
+
+# Probabilities you give for the hypotheses must add up to 100 (within this tolerance), else they are
+# normalised and the table says so.
+sum_tolerance: 0.5
+
+# Show this many evidence rows in "Most diagnostic evidence".
+top_diagnostic: 5
