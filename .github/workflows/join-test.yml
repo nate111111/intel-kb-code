@@ -1,0 +1,50 @@
+name: join-test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/join-test.yml
+      - join_parts.ps1
+jobs:
+  join:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Show PowerShell version
+        shell: powershell
+        run: $PSVersionTable.PSVersion.ToString()
+      - name: Clone the four pieces
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Continue"
+          git config --global core.autocrlf false
+          foreach ($n in "code","wheels","models","tools") {
+            $dest = if ($n -eq "code") { "C:\intel-kb-offline" } else { "C:\kb-$n" }
+            git clone --depth 1 -c core.autocrlf=false https://github.com/nate111111/intel-kb-$n $dest
+            if ($LASTEXITCODE -ne 0) { throw "clone failed: $n" }
+          }
+      - name: Verify code piece in place
+        shell: powershell
+        run: |
+          cd C:\intel-kb-offline
+          powershell -ExecutionPolicy Bypass -File join_parts.ps1
+          if ($LASTEXITCODE -ne 0) { throw "code piece failed" }
+      - name: Join wheels, models, tools
+        shell: powershell
+        run: |
+          foreach ($n in "wheels","models","tools") {
+            powershell -ExecutionPolicy Bypass -File C:\kb-$n\join_parts.ps1 -Target C:\intel-kb-offline -PieceDir C:\kb-$n
+            if ($LASTEXITCODE -ne 0) { throw "join failed: $n" }
+          }
+      - name: Join again (must skip everything)
+        shell: powershell
+        run: |
+          foreach ($n in "wheels","models","tools") {
+            powershell -ExecutionPolicy Bypass -File C:\kb-$n\join_parts.ps1 -Target C:\intel-kb-offline -PieceDir C:\kb-$n
+            if ($LASTEXITCODE -ne 0) { throw "second join failed: $n" }
+          }
+      - name: Check result folder
+        shell: powershell
+        run: |
+          dir C:\intel-kb-offline\offline
+          (Get-ChildItem C:\intel-kb-offline\offline -Recurse -File | Measure-Object Length -Sum) | Format-List
