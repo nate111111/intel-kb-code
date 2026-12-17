@@ -1,0 +1,3 @@
+e4f01d90436fed6e27f7bf439d0315d85c51423e725a9c222da9a154fa18ae3b  Shared glossary for agents across KBs.md
+d2bb15653cff4674cf9e97647e25d8201a6b6d12a4cd998bf43e35f57b79fd0d  Shared glossary for agents across KBs.docx
+ae8604415a317756460faf92da8773c71bdde24483876e6ad434ea1074ddd274  README.md
