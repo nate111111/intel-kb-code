@@ -6,11 +6,14 @@ so it will not arrive through `git pull` on an install folder cloned from `main`
 
 ## What is in it
 
-- `NEO4J_TASK.md`: a read-only check of the Neo4j server and a test of the KB graph in a
-  test database. Using Neo4j is not decided yet; this task only collects facts.
-- `Connected KBs brief and open decisions.md`: background reading for whoever runs the task
-  or decides on Neo4j (decision 13 in this brief). Not required to run the task itself.
-- `SHA256SUMS.txt`: checksums of both files above.
+Each document comes in two formats with the same content: `.md` (plain text, easiest to open
+or paste from inside) and `.docx` (Word, for anyone who finds `.md` awkward to open or send).
+
+- `NEO4J_TASK.md` / `.docx`: a read-only check of the Neo4j server and a test of the KB graph
+  in a test database. Using Neo4j is not decided yet; this task only collects facts.
+- `Connected KBs brief and open decisions.md` / `.docx`: background reading for whoever runs
+  the task or decides on Neo4j (decision 13 in this brief). Not required to run the task itself.
+- `SHA256SUMS.txt`: checksums of all five files above.
 - `README.md`: this file.
 
 ## How to bring it in
